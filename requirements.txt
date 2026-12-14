@@ -1,4 +1,5 @@
 tensorflow==2.22.0
 numpy
 Pillow
+matplotlib
 scikit-learn

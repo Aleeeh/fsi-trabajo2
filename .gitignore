@@ -8,3 +8,5 @@ data/*/*
 .venv-metal/
 .uv-metal-cache/
 .uv-metal-python/
+
+downloads/

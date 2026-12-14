@@ -10,6 +10,7 @@ from tensorflow.keras import layers
 ROOT = Path(__file__).resolve().parent
 IMAGE_SIZE = (150, 150)
 SEED = 1337
+PATIENCE = 10
 EXPERIMENTS = (
     ("referencia", 0.001, 0.25, False),
     ("aumento", 0.001, 0.25, True),
@@ -18,14 +19,43 @@ EXPERIMENTS = (
 )
 
 
+def augmentation_layers():
+    # Mismas transformaciones que el cuaderno de clase: giro de hasta 15°,
+    # zoom de ±10 % y cambios suaves de brillo y contraste (ColorJitter).
+    return [
+        layers.RandomFlip("horizontal", seed=SEED),
+        layers.RandomRotation(15 / 360, seed=SEED + 1),
+        layers.RandomZoom(0.1, seed=SEED + 2),
+        layers.RandomBrightness(0.1, seed=SEED + 3),
+        layers.RandomContrast(0.1, seed=SEED + 4),
+    ]
+
+
+def save_augmentation_examples(dataset, class_names, destination):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    augment = keras.Sequential(augmentation_layers())
+    images, labels = next(iter(dataset.unbatch().batch(3)))
+    figure, axes = plt.subplots(3, 5, figsize=(12, 7.5))
+    for row in range(3):
+        image = images[row:row + 1]
+        for column in range(5):
+            shown = image if column == 0 else augment(image, training=True)
+            axes[row, column].imshow(tf.clip_by_value(shown[0], 0, 255).numpy().astype("uint8"))
+            axes[row, column].axis("off")
+        axes[row, 0].set_title(f"Original ({class_names[int(labels[row])]})")
+    figure.suptitle("Data augmentation: la foto original y cuatro variantes aleatorias")
+    figure.tight_layout()
+    figure.savefig(destination, dpi=100)
+    plt.close(figure)
+
+
 def build_model(class_count, dropout, augment):
     preprocessing = [keras.Input(shape=(*IMAGE_SIZE, 3))]
     if augment:
-        preprocessing.extend([
-            layers.RandomFlip("horizontal", seed=SEED),
-            layers.RandomRotation(0.08, seed=SEED + 1),
-            layers.RandomZoom(0.1, seed=SEED + 2),
-        ])
+        preprocessing.extend(augmentation_layers())
 
     return keras.Sequential([
         *preprocessing,
@@ -93,9 +123,15 @@ def main():
     parser = argparse.ArgumentParser(description="Compara cuatro configuraciones de CNN.")
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
-    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument("--epochs", type=int, default=100)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument(
+        "--experiments", nargs="+", choices=[e[0] for e in EXPERIMENTS],
+        help="Configuraciones que se entrenan (por defecto, todas).",
+    )
     args = parser.parse_args()
+    experiments = [e for e in EXPERIMENTS
+                   if args.experiments is None or e[0] in args.experiments]
     if args.epochs < 1 or args.batch_size < 1:
         parser.error("--epochs y --batch-size deben ser positivos.")
 
@@ -117,11 +153,13 @@ def main():
     )
     check_image_counts(validation, validation_dir, class_names, 5, parser)
     validation = validation.prefetch(tf.data.AUTOTUNE)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    save_augmentation_examples(train, class_names, args.output_dir / "augmentation.png")
 
     results = []
     best_accuracy = -1.0
     best_name = None
-    for name, learning_rate, dropout, augment in EXPERIMENTS:
+    for name, learning_rate, dropout, augment in experiments:
         run_dir = args.output_dir / name
         run_dir.mkdir(parents=True, exist_ok=True)
         print(f"Configuración {name}: tasa={learning_rate}, dropout={dropout}")
@@ -139,7 +177,7 @@ def main():
             train_run, epochs=args.epochs, validation_data=validation, shuffle=False,
             callbacks=[
                 keras.callbacks.EarlyStopping(
-                    monitor="val_accuracy", mode="max", patience=5,
+                    monitor="val_accuracy", mode="max", patience=PATIENCE,
                     restore_best_weights=True,
                 ),
                 keras.callbacks.CSVLogger(run_dir / "history.csv"),
@@ -171,6 +209,7 @@ def main():
             "seed": SEED,
             "epoch_limit": args.epochs,
             "batch_size": args.batch_size,
+            "patience": PATIENCE,
             "selected": best_name,
             "runs": results,
         }, indent=2) + "\n",
