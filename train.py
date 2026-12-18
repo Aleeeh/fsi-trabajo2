@@ -23,8 +23,9 @@ EXPERIMENTS = (
     # nombre, tasa de aprendizaje, dropout, data augmentation
     ("referencia", 0.001, 0.25, False),
     ("aumento", 0.001, 0.25, True),
-    ("adam_0003", 0.0003, 0.25, True),
-    ("dropout_04", 0.001, 0.40, True),
+    # v3: ajustes sobre la mejor versión anterior (la referencia, sin aumento)
+    ("adam_0003", 0.0003, 0.25, False),
+    ("dropout_04", 0.001, 0.40, False),
 )
 
 

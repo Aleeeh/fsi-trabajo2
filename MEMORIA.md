@@ -20,9 +20,8 @@ comunes (transformaciones y `crear_modelo()`) en `modelo.py`.
 | Preparación del conjunto de flores | `prepare_data.py`, recuento por partición | Hecho el 14 de diciembre de 2026 |
 | Primera mejora: aumento como en clase, paciencia 10 y hasta 100 épocas | `train.py` | Hecho el 15 de diciembre de 2026 |
 | Migración a PyTorch | `modelo.py`, `train.py`, `evaluate.py`, `predict.py` | Hecho el 16 de diciembre de 2026 |
-| Entrenamiento y selección en PyTorch | `outputs/torch-mejora1/` | Referencia seleccionada con 71,74 % en validación |
-| Evaluación final en PyTorch | Sección Prueba final | 75,20 % en prueba |
-| Variantes de tasa de aprendizaje y dropout | `python train.py` con las cuatro configuraciones | Pendiente en PyTorch |
+| Entrenamiento y selección en PyTorch (v1 y v2) | `outputs/torch-mejora1/` | Referencia seleccionada con 71,74 % en validación y 75,20 % en prueba |
+| v3: tasa de aprendizaje y dropout sobre la referencia | `outputs/torch-v3/` | Hecho el 18 de diciembre de 2026. Dropout 0,40 seleccionado con 72,01 % en validación |
 | Transfer learning y fine-tuning | Esquema de *Redes neuronales 9* | Pendiente |
 
 Anotar la fecha y el cambio en cada nuevo hito, junto con el archivo o resultado
@@ -55,12 +54,15 @@ tres bloques de convolución 3 × 3 (32, 64 y 128 filtros) con ReLU y
 de salida con una neurona por clase. La última capa no lleva softmax porque lo
 aplica `nn.CrossEntropyLoss`.
 
-| Variante | Aumento | Tasa de Adam | Dropout | Comparación |
-| --- | --- | --- | --- | --- |
-| Referencia | No | 0,001 | 0,25 | Establece el primer resultado |
-| Aumento | Sí | 0,001 | 0,25 | Mide el efecto del aumento frente a la referencia |
-| Tasa menor | Sí | 0,0003 | 0,25 | Mide el efecto de la tasa frente a la variante con aumento |
-| Dropout mayor | Sí | 0,001 | 0,40 | Mide el efecto del dropout frente a la variante con aumento |
+| Paso | Variante | Aumento | Tasa de Adam | Dropout | Comparación |
+| --- | --- | --- | --- | --- | --- |
+| v1 | Referencia | No | 0,001 | 0,25 | Establece el primer resultado |
+| v2 | Aumento | Sí | 0,001 | 0,25 | Mide el efecto del aumento frente a la referencia |
+| v3 | Tasa menor | No | 0,0003 | 0,25 | Mide el efecto de la tasa frente a la referencia |
+| v3 | Dropout mayor | No | 0,001 | 0,40 | Mide el efecto del dropout frente a la referencia |
+
+Las variantes de v3 parten de la referencia, sin aumento, porque era la mejor
+versión anterior: el aumento no la había superado en validación.
 
 El aumento solo se aplica al conjunto de entrenamiento y usa las
 transformaciones del cuaderno de clase: volteo horizontal, giros de hasta 15°,
@@ -100,6 +102,7 @@ predicción es muy mala, así que el aprendizaje no se frena en ese caso.
 | 0 · Keras, GPU del M4 | Primera versión: paciencia 5, máximo 30 épocas | 70,65 % | 73,57 % |
 | 1 · Keras, CPU | Aumento como en clase, paciencia 10 y hasta 100 épocas | 75,82 % | 77,66 % |
 | 1 · PyTorch, GPU del M4 (MPS) | Misma configuración que el paso anterior, en PyTorch | 71,74 % | 75,20 % |
+| 3 · PyTorch, GPU del M4 (MPS) | Dropout de 0,25 a 0,40 sobre la referencia | 72,01 % | 74,66 % |
 
 En el paso 0, la referencia alcanzó su mejor época justo en el límite de 30
 épocas: seguía aprendiendo cuando se cortó el entrenamiento. Dar más margen
@@ -114,36 +117,52 @@ usa los resultados de PyTorch.
 
 ## Resultados de entrenamiento (PyTorch)
 
-Entrenamiento del 16 de diciembre de 2026 en la GPU del Mac M4 (MPS) con
-PyTorch 2.15.0 y torchvision 0.29.2. Los historiales, curvas y el modelo
-seleccionado están en `outputs/torch-mejora1/`.
+Entrenamiento del 18 de diciembre de 2026 en la GPU del Mac M4 (MPS) con
+PyTorch 2.15.0 y torchvision 0.29.2. Las cuatro variantes se entrenaron en la
+misma ejecución. Los historiales, curvas y el modelo seleccionado están en
+`outputs/torch-v3/`.
 
-| Variante | Épocas ejecutadas | Mejor época | Exactitud de entrenamiento en la mejor época | Exactitud de validación en la mejor época |
-| --- | ---: | ---: | ---: | ---: |
-| Referencia | 63 | 53 | 74,67 % | 71,74 % |
-| Aumento | 68 | 58 | 74,57 % | 71,74 % |
+| Paso | Variante | Épocas ejecutadas | Mejor época | Exactitud de entrenamiento en la mejor época | Exactitud de validación en la mejor época |
+| --- | --- | ---: | ---: | ---: | ---: |
+| v1 | Referencia | 63 | 53 | 74,67 % | 71,74 % |
+| v2 | Aumento | 68 | 58 | 74,57 % | 71,74 % |
+| v3 | Tasa menor (0,0003) | 43 | 33 | 64,13 % | 63,04 % |
+| v3 | Dropout mayor (0,40) | 63 | 53 | 73,99 % | **72,01 %** |
 
-Las dos variantes empataron con 264 aciertos sobre 368 fotos de validación,
-y se conservó la referencia por haber llegado antes. En esta ejecución el
-aumento de datos no mejoró la exactitud de validación. Ambas pasaron de
-alrededor del 43 % y el 40 % en la primera época al 71,74 %. Al detenerse, la
-referencia tenía un 77,97 % en entrenamiento y un 71,20 % en validación; la
-variante con aumento, un 76,85 % y un 67,39 %.
+La referencia y la variante con aumento dieron exactamente los mismos valores
+que en la ejecución del 16 de diciembre (`outputs/torch-mejora1/`): con la
+semilla fija, el entrenamiento es reproducible en este equipo.
+
+- **v2, aumento:** empató con la referencia (264 aciertos sobre 368 fotos de
+  validación). En esta configuración no mejoró la exactitud.
+- **v3, tasa menor:** quedó 8,70 puntos por debajo. Aprende más despacio y
+  la parada temprana la detuvo en la época 43, cuando su exactitud de
+  entrenamiento aún era del 65,60 %. Con esta paciencia, la tasa de 0,0003
+  no le da tiempo a converger.
+- **v3, dropout mayor:** fue la mejor en validación, con 265 aciertos. Es
+  solo una foto más que la referencia, una diferencia demasiado pequeña para
+  atribuirla con seguridad al cambio de dropout.
+
+Se seleccionó la variante con dropout 0,40 por tener la mayor exactitud de
+validación.
 
 ## Prueba final
 
-Se evaluó la CNN de referencia seleccionada por validación. Acertó **276 de
-367 fotos (75,20 %)**. El F1 macro fue **0,75**.
+Se evaluó la CNN con dropout 0,40 seleccionada por validación. Acertó **274 de
+367 fotos (74,66 %)**. El F1 macro fue **0,74**. La referencia, evaluada el 16
+de diciembre, acertó 276 (75,20 %): en prueba, el modelo seleccionado queda dos
+fotos por debajo. Esto indica que la mejora de v3 en validación está dentro
+del margen de variación entre particiones.
 
 | Clase | Precisión | Recall | F1 | Fotos |
 | --- | ---: | ---: | ---: | ---: |
-| daisy | 0,73 | 0,83 | 0,78 | 63 |
-| dandelion | 0,81 | 0,82 | 0,82 | 90 |
-| roses | 0,57 | 0,66 | 0,61 | 64 |
-| sunflowers | 0,84 | 0,89 | 0,86 | 70 |
-| tulips | 0,81 | 0,57 | 0,67 | 80 |
+| daisy | 0,80 | 0,76 | 0,78 | 63 |
+| dandelion | 0,82 | 0,79 | 0,80 | 90 |
+| roses | 0,59 | 0,69 | 0,63 | 64 |
+| sunflowers | 0,73 | 0,89 | 0,80 | 70 |
+| tulips | 0,82 | 0,61 | 0,70 | 80 |
 | **accuracy** | | | 0,75 | 367 |
-| **macro avg** | 0,75 | 0,75 | 0,75 | 367 |
+| **macro avg** | 0,75 | 0,75 | 0,74 | 367 |
 | **weighted avg** | 0,76 | 0,75 | 0,75 | 367 |
 
 La matriz de confusión muestra las clases reales por fila y las predicciones
@@ -151,17 +170,17 @@ por columna.
 
 | Real / Predicha | daisy | dandelion | roses | sunflowers | tulips |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| daisy | 52 | 3 | 5 | 1 | 2 |
-| dandelion | 6 | 74 | 4 | 4 | 2 |
-| roses | 8 | 4 | 42 | 3 | 7 |
+| daisy | 48 | 3 | 8 | 4 | 0 |
+| dandelion | 3 | 71 | 5 | 7 | 4 |
+| roses | 5 | 3 | 44 | 5 | 7 |
 | sunflowers | 2 | 4 | 2 | 62 | 0 |
-| tulips | 3 | 6 | 21 | 4 | 46 |
+| tulips | 2 | 6 | 16 | 7 | 49 |
 
-Los girasoles obtuvieron el mejor F1 (0,86) y las rosas el menor (0,61).
-El modelo clasificó 21 tulipanes como rosas y 7 rosas como tulipanes. Estos
-28 casos son el 31 % de los 91 errores. También clasificó 8 rosas como
-margaritas. Para la defensa queda seleccionar fotos concretas de esos errores
-y examinar su encuadre, iluminación y aspecto.
+Los dientes de león y los girasoles obtuvieron el mejor F1 (0,80) y las rosas
+el menor (0,63). El modelo clasificó 16 tulipanes como rosas y 7 rosas como
+tulipanes. Estos 23 casos son el 25 % de los 93 errores. Para la defensa queda
+seleccionar fotos concretas de esos errores y examinar su encuadre, iluminación
+y aspecto.
 
-La exactitud en prueba superó la de validación (71,74 %) en 3,46 puntos
+La exactitud en prueba superó la de validación (72,01 %) en 2,65 puntos
 porcentuales. Son medidas sobre dos particiones distintas del mismo dataset.
