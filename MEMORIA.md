@@ -3,21 +3,27 @@
 ## Objetivo y punto de partida
 
 El objetivo es clasificar una fotografía según el tipo de flor que aparece.
-El cuaderno de la asignatura sobre lengua de signos sirvió de referencia para
-la carga de imágenes, el entrenamiento con Keras y el cálculo de métricas.
-Para trabajar en local se separaron el entrenamiento, la evaluación y la
-predicción en tres scripts.
+Los cuadernos de la asignatura sirvieron de referencia: *Redes neuronales 7*
+(lengua de signos) para la carga de imágenes con `ImageFolder`, el *data
+augmentation* y el *early stopping*, y *Redes neuronales 9* para el bucle de
+entrenamiento reutilizable. El proyecto está escrito en PyTorch, como pide el
+enunciado. Para trabajar en local se separaron el reparto de datos, el
+entrenamiento, la evaluación y la predicción en cuatro scripts, con las piezas
+comunes (transformaciones y `crear_modelo()`) en `modelo.py`.
 
 ## Registro de progreso
 
 | Hito | Evidencia | Estado |
 | --- | --- | --- |
-| Revisión del ejemplo y del enunciado | Cuaderno de la asignatura y requisitos descritos en el README | Hecho |
-| Proyecto local en Keras | `train.py`, `evaluate.py` y `predict.py` | El flujo inicial se probó con imágenes sintéticas |
-| Diseño de la comparación | Cuatro configuraciones con la misma arquitectura y particiones | Implementado |
-| Preparación del conjunto de flores | Fuente, reparto y recuento por partición | Hecho el 14 de diciembre de 2026 |
-| Entrenamiento y selección | Historiales y curvas en `outputs/entrenamiento-metal/` | Completado. Referencia seleccionada con 70,65 % en validación |
-| Evaluación final | Matriz de confusión y métricas por clase en la sección Prueba final | Completada. Queda seleccionar ejemplos visuales para la defensa |
+| Revisión del ejemplo y del enunciado | Cuadernos de la asignatura y requisitos descritos en el README | Hecho |
+| Primer proyecto local en Keras | Commits `00ca429` y `8f3dd9c` | Sustituido por la versión en PyTorch |
+| Preparación del conjunto de flores | `prepare_data.py`, recuento por partición | Hecho el 14 de diciembre de 2026 |
+| Primera mejora: aumento como en clase, paciencia 10 y hasta 100 épocas | `train.py` | Hecho el 15 de diciembre de 2026 |
+| Migración a PyTorch | `modelo.py`, `train.py`, `evaluate.py`, `predict.py` | Hecho el 16 de diciembre de 2026 |
+| Entrenamiento y selección en PyTorch | `outputs/torch-mejora1/` | Referencia seleccionada con 71,74 % en validación |
+| Evaluación final en PyTorch | Sección Prueba final | 75,20 % en prueba |
+| Variantes de tasa de aprendizaje y dropout | `python train.py` con las cuatro configuraciones | Pendiente en PyTorch |
+| Transfer learning y fine-tuning | Esquema de *Redes neuronales 9* | Pendiente |
 
 Anotar la fecha y el cambio en cada nuevo hito, junto con el archivo o resultado
 que permite comprobarlo. Si una variante empeora, conservar su resultado
@@ -25,7 +31,7 @@ y explicar qué se observó.
 
 ## Datos
 
-Se usaron las fotos de [TensorFlow Flowers](https://www.tensorflow.org/datasets/catalog/tf_flowers). Para reproducir el reparto, se recorren las clases y los nombres de los JPG por orden alfabético. Se agrupan las copias idénticas por SHA-256, se barajan los grupos de cada clase con un único generador inicializado con la semilla 1337 y se asignan por orden usando los cortes redondeados del 80 % y 90 % del total de la clase. Se comprobó que los archivos idénticos quedaran en la misma partición y que se cumplieran los mínimos por clase.
+Se usaron las fotos de [TensorFlow Flowers](https://www.tensorflow.org/datasets/catalog/tf_flowers). El reparto lo hace `prepare_data.py`. Se recorren las clases y los nombres de los JPG por orden alfabético. Se agrupan las copias idénticas por SHA-256, se barajan los grupos de cada clase con un único generador inicializado con la semilla 1337 y se asignan por orden usando los cortes redondeados del 80 % y 90 % del total de la clase. Así los archivos idénticos quedan en la misma partición y se cumplen los mínimos por clase.
 
 Se excluyeron del reparto los archivos con contenido idéntico y etiquetas contradictorias. Los originales se conservan en la carpeta de descarga. Archivos excluidos:
 
@@ -41,9 +47,13 @@ Se excluyeron del reparto los archivos con contenido idéntico y etiquetas contr
 | tulips | 638 | 80 | 80 | 798 |
 | **Total** | 2933 | 368 | 367 | 3668 |
 
-El análisis de errores figura en la sección Prueba final. Queda incorporar ejemplos de fotos.
-
 ## Diseño experimental
+
+La CNN recibe imágenes RGB de 150 × 150 píxeles con valores entre 0 y 1. Tiene
+tres bloques de convolución 3 × 3 (32, 64 y 128 filtros) con ReLU y
+*max pooling*, una capa de *Global Average Pooling*, *dropout* y una capa lineal
+de salida con una neurona por clase. La última capa no lleva softmax porque lo
+aplica `nn.CrossEntropyLoss`.
 
 | Variante | Aumento | Tasa de Adam | Dropout | Comparación |
 | --- | --- | --- | --- | --- |
@@ -52,89 +62,106 @@ El análisis de errores figura en la sección Prueba final. Queda incorporar eje
 | Tasa menor | Sí | 0,0003 | 0,25 | Mide el efecto de la tasa frente a la variante con aumento |
 | Dropout mayor | Sí | 0,001 | 0,40 | Mide el efecto del dropout frente a la variante con aumento |
 
-Documentar la semilla, el tamaño de lote, el máximo de épocas y el criterio de
-selección. La CNN recibe imágenes RGB de 150 × 150 píxeles y minimiza la
-entropía cruzada. Para cada imagen, la pérdida es el negativo del logaritmo
-de la probabilidad asignada a la clase correcta. El entrenamiento favorece
-asignar más probabilidad a esa clase.
+El aumento solo se aplica al conjunto de entrenamiento y usa las
+transformaciones del cuaderno de clase: volteo horizontal, giros de hasta 15°,
+zoom de ±10 % con `RandomAffine` y cambios de brillo y contraste de ±10 % con
+`ColorJitter`. Como se aplican cada vez que se lee una imagen, en cada época la
+red ve una versión distinta de cada foto. `outputs/<carpeta>/augmentation.png`
+muestra tres fotos de entrenamiento junto a cuatro variantes aleatorias de cada
+una.
 
-## Resultados de entrenamiento
+Todas las variantes usan la semilla 1337, lotes de 32 imágenes, como máximo
+100 épocas y *early stopping* con una paciencia de 10 épocas. Al parar se
+recuperan los pesos de la época con mayor exactitud de validación. Se conserva
+el modelo de la variante con mayor exactitud de validación; en caso de empate,
+la primera que la alcanzó.
 
-Se completó el entrenamiento en la GPU del Mac M4 con semilla 1337, lotes
-de 32 y un máximo de 30 épocas por variante. El modelo seleccionado fue
-la CNN de referencia, con 260 aciertos sobre 368 fotos de validación.
+## Entropía cruzada
+
+La última capa produce una puntuación (*logit*) por clase. `nn.CrossEntropyLoss`
+les aplica softmax para convertirlas en probabilidades que suman 1 y, para una
+foto cuya clase real es *c*, calcula la pérdida `-log(p[c])`. Si la red da
+probabilidad 0,9 a la clase correcta, la pérdida es aproximadamente 0,105. Si
+solo le da 0,1, sube a 2,303, y tiende a infinito cuando la probabilidad tiende
+a 0. Al minimizar la media de estas pérdidas, el entrenamiento empuja hacia
+arriba la probabilidad de la clase correcta y, como las probabilidades suman 1,
+hacia abajo la de las demás.
+
+A diferencia de la suma de diferencias al cuadrado, la penalización crece mucho
+cuando la red se equivoca con mucha confianza. Además, combinada con softmax,
+su gradiente respecto a cada *logit* es simplemente `p[i] - y[i]`: la diferencia
+entre la probabilidad predicha y la real. El gradiente no se anula cuando la
+predicción es muy mala, así que el aprendizaje no se frena en ese caso.
+
+## Evolución de los resultados
+
+| Paso | Cambio | Validación | Prueba |
+| --- | --- | ---: | ---: |
+| 0 · Keras, GPU del M4 | Primera versión: paciencia 5, máximo 30 épocas | 70,65 % | 73,57 % |
+| 1 · Keras, CPU | Aumento como en clase, paciencia 10 y hasta 100 épocas | 75,82 % | 77,66 % |
+| 1 · PyTorch, GPU del M4 (MPS) | Misma configuración que el paso anterior, en PyTorch | 71,74 % | 75,20 % |
+
+En el paso 0, la referencia alcanzó su mejor época justo en el límite de 30
+épocas: seguía aprendiendo cuando se cortó el entrenamiento. Dar más margen
+(paso 1) la dejó converger, hasta la época 56 en Keras y la 53 en PyTorch.
+
+Las tres filas no son comparables entre sí con exactitud. Cambian el framework,
+el hardware y la inicialización de los pesos, y el reparto se regeneró con
+`prepare_data.py` el 15 de diciembre. Los recuentos por clase coinciden con los
+del reparto original, pero no se comprobó foto a foto. Las comparaciones válidas
+son las de variantes entrenadas en la misma ejecución. El resto de la memoria
+usa los resultados de PyTorch.
+
+## Resultados de entrenamiento (PyTorch)
+
+Entrenamiento del 16 de diciembre de 2026 en la GPU del Mac M4 (MPS) con
+PyTorch 2.15.0 y torchvision 0.29.2. Los historiales, curvas y el modelo
+seleccionado están en `outputs/torch-mejora1/`.
 
 | Variante | Épocas ejecutadas | Mejor época | Exactitud de entrenamiento en la mejor época | Exactitud de validación en la mejor época |
 | --- | ---: | ---: | ---: | ---: |
-| Referencia | 30 | 30 | 75,18 % | 70,65 % |
-| Aumento | 17 | 12 | 62,70 % | 64,40 % |
-| Tasa menor | 15 | 10 | 56,43 % | 54,89 % |
-| Dropout mayor | 17 | 12 | 64,34 % | 64,40 % |
+| Referencia | 63 | 53 | 74,67 % | 71,74 % |
+| Aumento | 68 | 58 | 74,57 % | 71,74 % |
 
-La referencia pasó del 44,02 % en validación en la primera época al 70,65 %
-en la última. En la época 12, la variante con aumento alcanzó el 64,40 %
-frente al 62,77 % de la referencia en esa misma época. La referencia obtuvo
-el mejor resultado global al continuar hasta la época 30. Entre las variantes
-con aumento, subir el dropout no cambió la mejor exactitud y bajar la tasa
-de aprendizaje la redujo en 9,51 puntos porcentuales en esta ejecución.
+Las dos variantes empataron con 264 aciertos sobre 368 fotos de validación,
+y se conservó la referencia por haber llegado antes. En esta ejecución el
+aumento de datos no mejoró la exactitud de validación. Ambas pasaron de
+alrededor del 43 % y el 40 % en la primera época al 71,74 %. Al detenerse, la
+referencia tenía un 77,97 % en entrenamiento y un 71,20 % en validación; la
+variante con aumento, un 76,85 % y un 67,39 %.
 
-El límite de 30 épocas coincidió con el máximo observado para la referencia.
-Las otras tres variantes terminaron por parada temprana. Los historiales,
-curvas y el modelo seleccionado están en `outputs/entrenamiento-metal/`.
+## Prueba final
 
-## Prueba final y defensa
-
-Se evaluó la CNN de referencia seleccionada por validación. Acertó **270 de
-367 fotos (73,57 %)**. El F1 macro fue **0,73**.
+Se evaluó la CNN de referencia seleccionada por validación. Acertó **276 de
+367 fotos (75,20 %)**. El F1 macro fue **0,75**.
 
 | Clase | Precisión | Recall | F1 | Fotos |
 | --- | ---: | ---: | ---: | ---: |
-| Margaritas | 0,68 | 0,84 | 0,75 | 63 |
-| Dientes de león | 0,80 | 0,82 | 0,81 | 90 |
-| Rosas | 0,61 | 0,55 | 0,58 | 64 |
-| Girasoles | 0,82 | 0,86 | 0,84 | 70 |
-| Tulipanes | 0,73 | 0,60 | 0,66 | 80 |
+| daisy | 0,73 | 0,83 | 0,78 | 63 |
+| dandelion | 0,81 | 0,82 | 0,82 | 90 |
+| roses | 0,57 | 0,66 | 0,61 | 64 |
+| sunflowers | 0,84 | 0,89 | 0,86 | 70 |
+| tulips | 0,81 | 0,57 | 0,67 | 80 |
+| **accuracy** | | | 0,75 | 367 |
+| **macro avg** | 0,75 | 0,75 | 0,75 | 367 |
+| **weighted avg** | 0,76 | 0,75 | 0,75 | 367 |
 
 La matriz de confusión muestra las clases reales por fila y las predicciones
 por columna.
 
-| Real / Predicha | Margarita | Diente de león | Rosa | Girasol | Tulipán |
+| Real / Predicha | daisy | dandelion | roses | sunflowers | tulips |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Margarita | 53 | 2 | 4 | 2 | 2 |
-| Diente de león | 7 | 74 | 2 | 3 | 4 |
-| Rosa | 12 | 4 | 35 | 2 | 11 |
-| Girasol | 2 | 5 | 2 | 60 | 1 |
-| Tulipán | 4 | 8 | 14 | 6 | 48 |
+| daisy | 52 | 3 | 5 | 1 | 2 |
+| dandelion | 6 | 74 | 4 | 4 | 2 |
+| roses | 8 | 4 | 42 | 3 | 7 |
+| sunflowers | 2 | 4 | 2 | 62 | 0 |
+| tulips | 3 | 6 | 21 | 4 | 46 |
 
-Los girasoles obtuvieron el mejor F1 (0,84) y las rosas el menor (0,58).
-El modelo clasificó 14 tulipanes como rosas y 11 rosas como tulipanes.
-Estos 25 casos representan aproximadamente el 26 % de los 97 errores.
-También clasificó 12 rosas como margaritas. Para la defensa queda seleccionar
-fotos concretas de esos errores y examinar su encuadre, iluminación y aspecto.
+Los girasoles obtuvieron el mejor F1 (0,86) y las rosas el menor (0,61).
+El modelo clasificó 21 tulipanes como rosas y 7 rosas como tulipanes. Estos
+28 casos son el 31 % de los 91 errores. También clasificó 8 rosas como
+margaritas. Para la defensa queda seleccionar fotos concretas de esos errores
+y examinar su encuadre, iluminación y aspecto.
 
-La exactitud en prueba superó la de validación (70,65 %) en 2,92 puntos
+La exactitud en prueba superó la de validación (71,74 %) en 3,46 puntos
 porcentuales. Son medidas sobre dos particiones distintas del mismo dataset.
-
-## Medición de tiempo en el Mac M4
-
-El 14 de diciembre de 2026 se ejecutó una época por cada una de las cuatro
-variantes, con un lote de 32, semilla 1337 y las mismas 2.933 fotos de
-entrenamiento y 368 de validación. Ambas pasadas usaron Python 3.12.16,
-TensorFlow 2.18.1 y Keras 3.16.0. La pasada GPU usó el complemento Metal 1.2.0
-y se verificó una operación en GPU:0. En la pasada CPU se ocultó la GPU a TensorFlow.
-
-| Dispositivo | Tiempo de reloj total | Variante seleccionada | Exactitud de validación |
-| --- | ---: | --- | ---: |
-| CPU | 134.15 s | referencia | 44.02% |
-| GPU Apple M4 (Metal) | 69.62 s | aumento | 44.84% |
-
-Metal redujo el tiempo de esta prueba un 48.1 %. Los tiempos
-incluyen arranque, las cuatro variantes, validación y escritura de artefactos.
-La medición inicial del alumno con TensorFlow 2.22 en CPU fue de 2:12,21, con
-44,57 % de exactitud de validación para la variante con aumento.
-
-Las curvas, historiales y registros están en `outputs/benchmark-m4/cpu` y
-`outputs/benchmark-m4/gpu`. Se hizo una ejecución por dispositivo y no se usó
-el conjunto de prueba. Estas cifras corresponden a una prueba inicial de
-rendimiento. La comparación de modelos para la defensa requiere completar
-el entrenamiento y evaluar el modelo elegido.

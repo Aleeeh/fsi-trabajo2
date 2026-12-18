@@ -2,9 +2,12 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from tensorflow import keras
+import torch
+from torch.utils.data import DataLoader
+from torchvision import datasets
+
+from modelo import crear_modelo, device, validation_transform
 
 ROOT = Path(__file__).resolve().parent
 
@@ -15,22 +18,23 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
     args = parser.parse_args()
 
-    model = keras.models.load_model(args.output_dir / "model.keras")
     class_names = json.loads(
         (args.output_dir / "class_names.json").read_text(encoding="utf-8")
     )
-    dataset = keras.utils.image_dataset_from_directory(
-        args.data_dir / "test",
-        class_names=class_names,
-        image_size=model.input_shape[1:3],
-        shuffle=False,
-    )
+    model = crear_modelo(len(class_names))
+    model.load_state_dict(torch.load(args.output_dir / "model.pth", map_location="cpu"))
+    model.to(device).eval()
+
+    dataset = datasets.ImageFolder(args.data_dir / "test", transform=validation_transform)
+    if dataset.classes != class_names:
+        parser.error("data/test debe tener las mismas carpetas de clase que el entrenamiento.")
 
     actual = []
     predicted = []
-    for images, labels in dataset:
-        actual.extend(labels.numpy())
-        predicted.extend(np.argmax(model(images, training=False), axis=1))
+    with torch.no_grad():
+        for images, labels in DataLoader(dataset, batch_size=32):
+            actual.extend(labels.tolist())
+            predicted.extend(model(images.to(device)).argmax(dim=1).tolist())
 
     class_ids = list(range(len(class_names)))
     print(f"Exactitud en prueba: {accuracy_score(actual, predicted):.2%}")

@@ -1,7 +1,0 @@
-tensorflow==2.18.1
-tensorflow-metal==1.2.0
-keras==3.16.0
-numpy
-Pillow
-matplotlib
-scikit-learn

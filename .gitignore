@@ -4,9 +4,4 @@ __pycache__/
 outputs/
 data/*/*
 !data/*/.gitkeep
-
-.venv-metal/
-.uv-metal-cache/
-.uv-metal-python/
-
 downloads/
