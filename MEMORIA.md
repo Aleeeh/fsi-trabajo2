@@ -22,7 +22,7 @@ comunes (transformaciones y `crear_modelo()`) en `modelo.py`.
 | Migración a PyTorch | `modelo.py`, `train.py`, `evaluate.py`, `predict.py` | Hecho el 16 de diciembre de 2026 |
 | Entrenamiento y selección en PyTorch (v1 y v2) | `outputs/torch-mejora1/` | Referencia seleccionada con 71,74 % en validación y 75,20 % en prueba |
 | v3: tasa de aprendizaje y dropout sobre la referencia | `outputs/torch-v3/` | Hecho el 18 de diciembre de 2026. Dropout 0,40 seleccionado con 72,01 % en validación |
-| Transfer learning y fine-tuning | Esquema de *Redes neuronales 9* | Pendiente |
+| Transfer learning con ResNet18 | `transfer.py`, `informe/transfer/` | Hecho el 18 de diciembre de 2026. T2 (fine-tuning de layer4) seleccionado con 94,02 % en validación y 91,83 % en prueba |
 
 Anotar la fecha y el cambio en cada nuevo hito, junto con el archivo o resultado
 que permite comprobarlo. Si una variante empeora, conservar su resultado
@@ -184,3 +184,64 @@ y aspecto.
 
 La exactitud en prueba superó la de validación (72,01 %) en 2,65 puntos
 porcentuales. Son medidas sobre dos particiones distintas del mismo dataset.
+
+## Transfer learning (ResNet18)
+
+Se probó una ResNet18 preentrenada en ImageNet, con `transfer.py`, sobre el
+mismo reparto y la misma semilla (1337) que la CNN propia. Todos los
+experimentos usan entradas de 224 × 224 con la normalización de ImageNet,
+Adam, lotes de 32 y paciencia 10 (máximo 30 épocas). Se entrenaron en una CPU
+de 4 núcleos. Las curvas, las matrices de confusión y las métricas de cada
+experimento están en `informe/transfer/`.
+
+### Diseño
+
+| Experimento | Qué se entrena | Tasa de aprendizaje | Aumento | Parte de |
+| --- | --- | --- | --- | --- |
+| T1 extractor | Solo `fc` | 1e-3 | No | |
+| T2 fine-tuning layer4 | `layer4` y `fc` | 1e-4 en layer4, 1e-3 en fc | No | T1 |
+| T3 extractor con aumento | Solo `fc` | 1e-3 | Sí | |
+| T3b fine-tuning con aumento | `layer4` y `fc` | 1e-4 en layer4, 1e-3 en fc | Sí | T3 |
+
+Las capas de normalización por lotes congeladas se mantienen en modo `eval`,
+también al descongelar `layer4`. T2 y T3b parten del mejor modelo de T1 y T3.
+
+### Resultados
+
+| Experimento | Épocas | Mejor época | Exactitud de entrenamiento | Exactitud de validación | Pérdida de validación | Tiempo (s) | Parámetros entrenables |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| T1 extractor | 17 | 7 | 92,50 % | 90,49 % | 0,3032 | 794,0 | 2.565 |
+| T2 fine-tuning layer4 | 21 | 11 | 99,80 % | **94,02 %** | 0,2021 | 1.235,7 | 8.391.173 |
+| T3 extractor con aumento | 17 | 7 | 89,60 % | 88,86 % | 0,3349 | 740,8 | 2.565 |
+| T3b fine-tuning con aumento | 15 | 5 | 95,87 % | 93,48 % | 0,2424 | 811,7 | 8.391.173 |
+
+Se seleccionó T2 por tener la mayor exactitud de validación y se evaluó en
+prueba: acertó el **91,83 %** de las 367 fotos.
+
+| Clase | Precisión | Recall | F1 | Fotos |
+| --- | ---: | ---: | ---: | ---: |
+| daisy | 0,8971 | 0,9683 | 0,9313 | 63 |
+| dandelion | 0,9663 | 0,9556 | 0,9609 | 90 |
+| roses | 0,8710 | 0,8438 | 0,8571 | 64 |
+| sunflowers | 0,9306 | 0,9571 | 0,9437 | 70 |
+| tulips | 0,9079 | 0,8625 | 0,8846 | 80 |
+| **accuracy** | | | 0,9183 | 367 |
+| **macro avg** | 0,9146 | 0,9174 | 0,9155 | 367 |
+| **weighted avg** | 0,9182 | 0,9183 | 0,9178 | 367 |
+
+### Comparativa
+
+- **CNN propia frente a ResNet18:** 74,66 % en prueba frente a 91,83 %, una
+  mejora de 17,17 puntos.
+- **Sobreajuste:** T2 llega al 99,8 % de exactitud de entrenamiento, pero su
+  validación sigue siendo la mejor.
+- **Aumento de datos:** bajó la validación en T3 (88,86 %) frente a T1
+  (90,49 %) y en T3b (93,48 %) frente a T2 (94,02 %). No ayudó aquí.
+- **Clases confundidas:** roses y tulips tienen el menor F1 (0,8571 y 0,8846).
+  En la matriz de prueba, 6 rosas se predijeron como tulipanes y 7 tulipanes
+  como rosas.
+
+Es una sola ejecución con una sola semilla, así que las diferencias pequeñas,
+como la de T2 frente a T3b (0,54 puntos en validación), pueden ser ruido. El
+salto frente a la CNN propia es mucho mayor que ese margen. Los resultados
+están también en el diario de experimentos (Claude Doc).

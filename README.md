@@ -71,6 +71,23 @@ las configuraciones indicadas.
 La evaluación usa `data/test/` y muestra exactitud, métricas por clase y la
 matriz de confusión. Consulta `--help` en cada script para ver sus opciones.
 
+## Transfer learning con ResNet18
+
+`transfer.py` entrena una ResNet18 preentrenada en ImageNet con cuatro
+experimentos: extractor de características (T1), fine-tuning de `layer4` (T2) y
+las mismas dos variantes con aumento de datos (T3 y T3b). Usa el reparto de
+`data/` y escribe curvas, matrices de confusión y métricas en
+`informe/transfer/`. Evalúa en prueba el mejor experimento por validación.
+
+```bash
+python transfer.py
+python transfer.py --experiments T1_extractor T2_finetuning_layer4
+```
+
+Las opciones principales son `--epochs` (30 por defecto), `--batch-size` (32) y
+`--no-test`. T2 y T3b parten del modelo guardado por T1 y T3, así que estos
+deben ejecutarse antes. Los resultados están en la [memoria](MEMORIA.md).
+
 ## Experimentos de la práctica
 
 El enunciado recomienda **4 a 7 clases** y pide al menos **20 imágenes de
