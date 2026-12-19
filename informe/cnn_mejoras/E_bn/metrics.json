@@ -1,0 +1,16 @@
+{
+  "prueba": "E_bn",
+  "dropout": 0.4,
+  "bn": true,
+  "filtros": "(32, 64, 128)",
+  "lr": 0.001,
+  "aumento": false,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 37,
+  "mejor_epoca": 27,
+  "train_accuracy": 0.7627003068530515,
+  "val_accuracy": 0.7336956521739131,
+  "val_loss": 0.7616195652795874,
+  "tiempo_segundos": 97.5,
+  "parametros_entrenables": 94341
+}

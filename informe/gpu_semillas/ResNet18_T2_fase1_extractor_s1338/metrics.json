@@ -1,0 +1,15 @@
+{
+  "modelo": "ResNet18_T2_extractor",
+  "semilla": 1338,
+  "aumento": false,
+  "fase": "extractor",
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 19,
+  "mejor_epoca": 9,
+  "train_accuracy": 0.9341970678486191,
+  "val_accuracy": 0.9021739130434783,
+  "val_loss": 0.30899272664733557,
+  "tiempo_segundos": 74.6,
+  "parametros_entrenables": 2565,
+  "test_accuracy": 0.8719346049046321
+}

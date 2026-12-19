@@ -1,0 +1,15 @@
+{
+  "modelo": "ResNet18_T2",
+  "semilla": 1339,
+  "aumento": false,
+  "fase": "parcial",
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 15,
+  "mejor_epoca": 5,
+  "train_accuracy": 0.9979543129901125,
+  "val_accuracy": 0.9347826086956522,
+  "val_loss": 0.1919771123515523,
+  "tiempo_segundos": 65.4,
+  "parametros_entrenables": 8391173,
+  "test_accuracy": 0.9400544959128065
+}

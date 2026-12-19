@@ -1,0 +1,16 @@
+{
+  "prueba": "E_f",
+  "dropout": 0.4,
+  "bn": false,
+  "filtros": "(64, 128, 256)",
+  "lr": 0.001,
+  "aumento": false,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 79,
+  "mejor_epoca": 69,
+  "train_accuracy": 0.854074326628026,
+  "val_accuracy": 0.7853260869565217,
+  "val_loss": 0.6485437180684961,
+  "tiempo_segundos": 217.8,
+  "parametros_entrenables": 372101
+}

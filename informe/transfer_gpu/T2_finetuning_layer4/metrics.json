@@ -1,0 +1,13 @@
+{
+  "experimento": "T2_finetuning_layer4",
+  "modo": "parcial",
+  "aumento": false,
+  "parte_de": "T1_extractor",
+  "epocas_ejecutadas": 15,
+  "mejor_epoca": 5,
+  "train_accuracy": 0.9993181043300375,
+  "val_accuracy": 0.9293478260869565,
+  "val_loss": 0.3021244172654722,
+  "tiempo_segundos": 62.3,
+  "parametros_entrenables": 8391173
+}

@@ -1,0 +1,15 @@
+{
+  "modelo": "ResNet18_T3b_extractor",
+  "semilla": 1338,
+  "aumento": true,
+  "fase": "extractor",
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 21,
+  "mejor_epoca": 11,
+  "train_accuracy": 0.9011251278554381,
+  "val_accuracy": 0.8885869565217391,
+  "val_loss": 0.3542788226319396,
+  "tiempo_segundos": 98.2,
+  "parametros_entrenables": 2565,
+  "test_accuracy": 0.8692098092643051
+}
