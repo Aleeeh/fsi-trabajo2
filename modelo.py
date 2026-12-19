@@ -52,6 +52,19 @@ def crear_modelo(class_count, dropout=0.25):
     )
 
 
+def crear_modelo_v2(class_count, dropout=0.4, bn=False, filtros=(32, 64, 128)):
+    """CNN configurable: un bloque Conv(3x3)[+BatchNorm]+ReLU+MaxPool por cada valor de `filtros`."""
+    capas, entrada = [], 3
+    for salida in filtros:
+        capas.append(nn.Conv2d(entrada, salida, kernel_size=3))
+        if bn:
+            capas.append(nn.BatchNorm2d(salida))
+        capas += [nn.ReLU(), nn.MaxPool2d(2)]
+        entrada = salida
+    return nn.Sequential(*capas, nn.AdaptiveAvgPool2d(1), nn.Flatten(),
+                         nn.Dropout(dropout), nn.Linear(entrada, class_count))
+
+
 # --- Transfer learning con ResNet18 preentrenada en ImageNet ---------------
 RESNET_SIZE = (224, 224)
 _resnet_pesos = ResNet18_Weights.DEFAULT.transforms()

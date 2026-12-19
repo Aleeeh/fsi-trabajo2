@@ -149,6 +149,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--seed", type=int, default=SEED, help="Semilla de entrenamiento.")
     parser.add_argument("--experiments", nargs="+", choices=[e[0] for e in EXPERIMENTS])
     parser.add_argument("--no-test", action="store_true", help="No evalúa en test (pruebas).")
     args = parser.parse_args()
@@ -170,7 +171,7 @@ def main():
     for name, modo, aumento, parte_de in experiments:
         run_dir = args.report_dir / name
         run_dir.mkdir(parents=True, exist_ok=True)
-        torch.manual_seed(SEED)
+        torch.manual_seed(args.seed)
         base = crear_resnet18(len(clases))
         model = Resnet(base, modo == "extractor").to(device)
         origen = args.output_dir / f"{parte_de}.pth" if parte_de else None
@@ -184,7 +185,7 @@ def main():
               f"parte de={parte_de}, parámetros entrenables={entrenables}", flush=True)
         train_loader = DataLoader(
             aug_train if aumento else plain_train, shuffle=True,
-            generator=torch.Generator().manual_seed(SEED), **opts)
+            generator=torch.Generator().manual_seed(args.seed), **opts)
 
         t0 = time()
         history = fit(model, train_loader, val_loader, optimizer, args.epochs, PATIENCE)
