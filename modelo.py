@@ -1,4 +1,6 @@
 """Piezas comunes a train.py, evaluate.py y predict.py."""
+from dataclasses import dataclass, replace
+
 import torch
 from torch import nn
 from torchvision.models import ResNet18_Weights, resnet18
@@ -92,9 +94,93 @@ eval_tf_resnet = v2.Compose([
 ])
 
 
-def crear_resnet18(class_count, dropout=0.0):
-    modelo = resnet18(weights=ResNet18_Weights.DEFAULT)
+def crear_resnet18(class_count, dropout=0.0, pretrained=True):
+    modelo = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained else None)
     # Sustituimos la última capa (1000 clases de ImageNet) por la nuestra.
     modelo.fc = nn.Sequential(nn.Dropout(dropout), nn.Linear(512, class_count)) \
         if dropout > 0 else nn.Linear(512, class_count)
     return modelo
+
+# Una sola definición de cada arquitectura para entrenar y recargar sin red.
+@dataclass(frozen=True)
+class Config:
+    family: str = "cnn"
+    filters: tuple = (32, 64, 128)
+    dropout: float = 0.4
+    aug: bool = False
+    lr: float = 0.001
+    wd: float = 0.0
+    bn: bool = False
+
+
+BASE = Config()
+DEEP = Config(filters=(64, 128, 256, 256), dropout=0.2)
+MODELS = {
+    "base": BASE,
+    "referencia": replace(BASE, dropout=0.25),
+    "aumento": replace(BASE, dropout=0.25, aug=True),
+    "adam_0003": replace(BASE, dropout=0.25, lr=0.0003),
+    "dropout_04": BASE,
+    "e_do02": DEEP,
+    "wd4": replace(DEEP, wd=1e-4),
+    "wd3": replace(DEEP, wd=1e-3),
+    "e_aug": replace(DEEP, aug=True),
+    "e_bn": replace(DEEP, bn=True),
+    "t1": Config("extractor", dropout=0),
+    "t2": Config("partial", dropout=0),
+    "t3": Config("extractor", dropout=0, aug=True),
+    "t3b": Config("partial", dropout=0, aug=True),
+    "hybrid": Config("hybrid", DEEP.filters, DEEP.dropout),
+}
+
+
+class Hybrid(nn.Module):
+    """Una vista RGB común. La rama congelada recibe normalización ImageNet."""
+
+    def __init__(self, config, n, pretrained):
+        super().__init__()
+        self.base = crear_resnet18(n, pretrained=pretrained)
+        self.base.fc = nn.Identity()
+        self.base.requires_grad_(False)
+        self.cnn = crear_modelo_v2(n, filtros=config.filters)[:-2]
+        self.head = nn.Sequential(nn.Dropout(config.dropout), nn.Linear(512 + config.filters[-1], n))
+        self.register_buffer("mean", torch.tensor(IMAGENET_MEAN).view(1, 3, 1, 1))
+        self.register_buffer("std", torch.tensor(IMAGENET_STD).view(1, 3, 1, 1))
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.base.eval()
+        return self
+
+    def forward(self, x):
+        features = self.base((x - self.mean) / self.std)
+        small = nn.functional.interpolate(x, size=IMAGE_SIZE, mode="bilinear",
+                                          align_corners=False, antialias=True)
+        return self.head(torch.cat([features, self.cnn(small)], dim=1))
+
+
+def transform(config, training=False):
+    aug = config.aug and training
+    if config.family == "cnn":
+        return train_transform if aug else validation_transform
+    if config.family == "hybrid":
+        return v2.Compose([v2.Resize(RESNET_SIZE), v2.ToImage(),
+                           v2.ToDtype(torch.float32, scale=True)])
+    return train_tf_resnet if aug else eval_tf_resnet
+
+
+def build(config, n, pretrained=False):
+    if config.family == "cnn":
+        return crear_modelo_v2(n, config.dropout, config.bn, config.filters)
+    if config.family == "hybrid":
+        return Hybrid(config, n, pretrained)
+    from transfer import Resnet
+    return Resnet(crear_resnet18(n, pretrained=pretrained), config.family == "extractor")
+
+
+def restore(path):
+    checkpoint = torch.load(path, map_location="cpu", weights_only=True)
+    config = Config(**checkpoint["config"])
+    model = build(config, len(checkpoint["classes"]))
+    model.load_state_dict(checkpoint["weights"])
+    return model.to(device).eval(), transform(config), checkpoint

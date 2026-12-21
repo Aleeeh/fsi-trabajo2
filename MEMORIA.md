@@ -1,5 +1,28 @@
 # Memoria de trabajo · Clasificación de flores con una CNN
 
+## Revisión del protocolo y resultados pendientes
+
+Los resultados que siguen corresponden al [PR original](https://github.com/Aleeeh/fsi-trabajo2/tree/0cc9ad3).
+Las rutas y órdenes antiguas se conservan como registro histórico. Para repetir
+el proyecto con el código actual se debe seguir [ROADMAP.md](ROADMAP.md).
+
+La comprobación local encontró dos repartos de 3.670 y 3.668 imágenes.
+Solo 42 de las 367 rutas de prueba coincidían. En el reparto GPU había al menos
+cuatro escenas compartidas entre entrenamiento y prueba y dos entre entrenamiento
+y validación, pese a que no se repetía ningún archivo idéntico entre particiones.
+Además se calcularon métricas de prueba en fases intermedias. Las cifras históricas
+son exploratorias. Se eligieron los pesos por validación, pero el test ya se conoce.
+
+La rama nueva descarta dos etiquetas contradictorias y 16 copias redundantes.
+El manifiesto contiene 2.922 imágenes de entrenamiento, 365 de validación y 365
+de prueba interna. Las ejecuciones breves de verificación no estiman rendimiento.
+Faltan el reentrenamiento, la selección cerrada y el informe final. Si se usan
+fotos externas, se debe documentar su procedencia y el nuevo reparto.
+
+---
+
+## Histórico hasta el commit 0cc9ad3
+
 ## Objetivo y punto de partida
 
 El objetivo es clasificar una fotografía según el tipo de flor que aparece.
@@ -248,7 +271,7 @@ están también en el diario de experimentos (Claude Doc).
 
 ## Repetición en GPU, semillas y mejora de la CNN propia (19-12-2026)
 
-Todo lo anterior se entrenó en CPU. Esta parte se repitió y se amplió en una
+El primer transfer learning se registró en CPU. Esta parte se repitió y se amplió en una
 NVIDIA RTX 4070, y cada log comprueba que el dispositivo es `cuda` (los
 scripts nuevos se detienen si no lo es). Los resultados están en
 `informe/transfer_gpu/`, `informe/gpu_semillas/` e `informe/cnn_mejoras/`.
@@ -287,10 +310,10 @@ Comando: `python transfer.py --report-dir informe/transfer_gpu --output-dir outp
 | T3b fine-tuning con aumento | 30 | 24 | 93,48 % | 113,8 |
 
 Los extractores (T1 y T3) dan exactamente la validación de la CPU. El
-fine-tuning no: T2 baja de 94,02 % a 92,93 % y T3b pasa de 15 a 30 épocas. La
-GPU no es determinista en el fine-tuning, y por eso ganó T3b (93,73 % en test)
-y no T2 (91,83 % en la CPU). Es una diferencia de unas 7 fotos, que es la
-razón de hacer el paso siguiente.
+ajuste parcial sí varía. T2 baja de 94,02 % a 92,93 % y T3b pasa de 15 a 30 épocas.
+En GPU se eligió T3b por dos aciertos más que T2 en validación. La comparación
+entre entornos no permite aislar la influencia del hardware, las versiones o el
+reparto. Esto motivó repetir con varias semillas dentro del mismo entorno.
 
 ### Paso 1: tres semillas
 
@@ -316,7 +339,7 @@ La desviación es la muestral (n = 3). Resultados por semilla en
   ruido, una sola ejecución no sirve para comparar variantes que difieren 2-3
   puntos.
 - **ResNet18 T2 es muy estable** (desviación de 0,27 puntos en val).
-- **El aumento no ayuda:** T3b no supera a T2 (val -0,1 puntos, test -1,3) y
+- **El aumento probado no mostró una mejora consistente:** T3b no supera a T2 (val -0,1 puntos, test -1,3) y
   añade variabilidad (un test de 89,92 % con la semilla 1338). Con solo 3
   semillas no se puede afirmar que la diferencia sea significativa, pero no
   hay evidencia de que ayude.
@@ -391,15 +414,14 @@ La desviación es la muestral (n = 3). Las cifras salen de `por_semilla.csv` y
 
 - **No se reproduce exactamente el paso 2:** con la misma semilla 1337 la
   validación fue 83,15 % (antes 83,97 %) y el test 77,66 % (antes 81,74 %). Es
-  el no determinismo de la GPU, el mismo que ya apareció en el fine-tuning de
-  ResNet18.
+  compatible con variaciones de ejecución en GPU. No se aisló la causa.
 - **Mejora no concluyente:** frente a la CNN base (test 75,57 ± 3,87 % con 3
   semillas) la media sube unos 4,4 puntos, pero con desviaciones de 2-4 puntos y
   solo 3 semillas no se puede asegurar que sea significativa. La cifra de 81,74 %
-  del paso 2 fue la más favorable de las cuatro ejecuciones de E_do02; lo
+  del paso 2 quedó por debajo del 82,29 % de la semilla 1339. Lo
   representativo es ~80 %.
 - **Sigue sobreajustando:** train ~92-93 % frente a val ~81-83 %. La brecha
-  train-val es lo que limita a la CNN propia; el aumento de datos y más
-  dropout no la cerraron en el paso 2.
+  se redujo de 12,93 a 6,17 puntos al aplicar aumento en el paso 2, sin mejorar
+  la validación. Las imágenes aumentadas también cambian la dificultad del entrenamiento.
 - **Frente a ResNet18:** la CNN propia queda a unos 13 puntos de ResNet18 T2
   (test 93,55 ± 0,42 %).

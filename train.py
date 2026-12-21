@@ -1,77 +1,38 @@
+"""Entrenamiento y validación. La única entrada al test está en evaluate.py."""
 import argparse
-from collections import Counter
 import copy
-import csv
+from dataclasses import asdict
 import json
+import os
 from pathlib import Path
-from time import time
+import platform
+import random
+from time import perf_counter
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+import numpy as np
 import torch
+import torchvision
 from torch import nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 from torchvision import datasets
 
-from modelo import crear_modelo, device, train_transform, validation_transform
+from modelo import MODELS, build, device, transform
+from exp_comun import SERIES, code_version, check_open
+from prepare_data import CLASSES, DEFAULT, verify, write_csv, sha256
+from transfer import configurar, guardar_curvas, LR_LAYER4
+import matplotlib.pyplot as plt
 
-ROOT = Path(__file__).resolve().parent
-SEED = 1337
-PATIENCE = 10  # Épocas sin mejorar que esperamos antes de parar
-EXPERIMENTS = (
-    # nombre, tasa de aprendizaje, dropout, data augmentation
-    ("referencia", 0.001, 0.25, False),
-    ("aumento", 0.001, 0.25, True),
-    # v3: ajustes sobre la mejor versión anterior (la referencia, sin aumento)
-    ("adam_0003", 0.0003, 0.25, False),
-    ("dropout_04", 0.001, 0.40, False),
-)
+SEEDS = (1337, 1338, 1339)
+CORE = ["base", "e_do02", "t2", "t3b"]
 
 
-def check_image_counts(dataset, directory, minimum, parser):
-    counts = Counter(dataset.targets)
-    print(f"{directory.name}: " + ", ".join(
-        f"{name}={counts[i]}" for i, name in enumerate(dataset.classes)
-    ))
-    insufficient = [name for i, name in enumerate(dataset.classes) if counts[i] < minimum]
-    if insufficient:
-        parser.error(
-            f"{directory} requiere al menos {minimum} imágenes por clase. "
-            f"Faltan imágenes en: {', '.join(insufficient)}."
-        )
-
-
-def save_augmentation_examples(train_dir, destination):
-    # Misma carpeta sin transformaciones: devuelve las fotos originales (PIL).
-    originals = datasets.ImageFolder(train_dir)
-    generator = torch.Generator().manual_seed(SEED)
-    picks = torch.randperm(len(originals), generator=generator)[:3].tolist()
-    figure, axes = plt.subplots(3, 5, figsize=(12, 7.5))
-    for row, index in enumerate(picks):
-        image, label = originals[index]
-        for column in range(5):
-            shown = validation_transform(image) if column == 0 else train_transform(image)
-            axes[row, column].imshow(shown.permute(1, 2, 0))  # (alto, ancho, canales)
-            axes[row, column].axis("off")
-        axes[row, 0].set_title(f"Original ({originals.classes[label]})")
-    figure.suptitle("Data augmentation: la foto original y cuatro variantes aleatorias")
-    figure.tight_layout()
-    figure.savefig(destination, dpi=100)
-    plt.close(figure)
-
-
-def save_history_plot(history, title, destination):
-    figure = plt.figure()
-    plt.plot(history["accuracy"], label="training")
-    plt.plot(history["val_accuracy"], label="validation")
-    plt.plot(history["loss"], label="loss")
-    plt.title(title)
-    plt.ylabel("accuracy")
-    plt.xlabel("epoch")
-    plt.legend(loc="upper right")
-    figure.savefig(destination, dpi=100)
-    plt.close(figure)
+def seed_all(seed):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.backends.cudnn.benchmark = False
+    torch.use_deterministic_algorithms(True)
 
 
 def run_epoch(model, loader, loss_fn, optimizer=None):
@@ -94,142 +55,144 @@ def run_epoch(model, loader, loss_fn, optimizer=None):
     return total_loss / n, correct / n
 
 
-def fit(model, train_loader, validation_loader, optimizer, epochs, patience):
+def fit(model, train, val, optimizer, limit, patience, monitor, folder):
+    """Una fase. En empate se conserva el primer máximo (o mínimo)."""
+    folder.mkdir(parents=True, exist_ok=True)
     loss_fn = nn.CrossEntropyLoss()
-    history = {"loss": [], "accuracy": [], "val_loss": [], "val_accuracy": []}
-    best_acc, best_weights, waiting = -1.0, None, 0
-    for epoch in range(epochs):
-        t0 = time()
-        loss, acc = run_epoch(model, train_loader, loss_fn, optimizer)
-        val_loss, val_acc = run_epoch(model, validation_loader, loss_fn)
-        for key, value in zip(history, (loss, acc, val_loss, val_acc)):
-            history[key].append(value)
-        print(f"Época {epoch + 1:3d} - {time() - t0:.0f}s - loss: {loss:.4f} - accuracy: {acc:.4f}"
-              f" - val_loss: {val_loss:.4f} - val_accuracy: {val_acc:.4f}", flush=True)
+    history, best, weights = [], None, None
+    start = perf_counter()
+    for epoch in range(1, limit + 1):
+        loss, acc = run_epoch(model, train, loss_fn, optimizer)
+        val_loss, val_acc = run_epoch(model, val, loss_fn)
+        if not np.isfinite([loss, val_loss]).all():
+            raise ValueError("Pérdida no finita")
+        row = dict(epoch=epoch, loss=loss, accuracy=acc, val_loss=val_loss, val_accuracy=val_acc)
+        history.append(row)
+        print(f"{folder.name} {epoch}/{limit} train={acc:.4f} val={val_acc:.4f} "
+              f"val_loss={val_loss:.4f}", flush=True)
+        if best is None or (row[monitor] > best[monitor] if monitor == "val_accuracy"
+                            else row[monitor] < best[monitor]):
+            best = row
+            weights = copy.deepcopy(model.state_dict())
+        elif epoch - best["epoch"] >= patience:
+            break
+    model.load_state_dict(weights)
+    write_csv(folder / "history.csv", history)
+    guardar_curvas({k: [r[k] for r in history] for k in best}, folder.name, folder / "curvas.png")
+    return dict(**best, epochs=len(history), seconds=round(perf_counter() - start, 2),
+                trainable=sum(p.numel() for p in model.parameters() if p.requires_grad))
 
-        # Early stopping: guardamos los mejores pesos y paramos si no mejora.
-        if val_acc > best_acc:
-            best_acc, best_weights, waiting = val_acc, copy.deepcopy(model.state_dict()), 0
+
+def loader(args, config, split, seed):
+    training = split == "train"
+    data = datasets.ImageFolder(args.data_dir / split, transform(config, training))
+    if data.classes != CLASSES:
+        raise ValueError("Orden de clases inesperado")
+    if args.smoke:
+        # Muestra fija de todas las clases, también al cambiar la semilla.
+        targets = np.array(data.targets)
+        data = Subset(data, np.concatenate([np.flatnonzero(targets == i)[:4]
+                                            for i in range(len(CLASSES))]).tolist())
+    return DataLoader(data, batch_size=args.batch_size, shuffle=training,
+                      generator=torch.Generator().manual_seed(seed),
+                      num_workers=args.workers, persistent_workers=args.workers > 0)
+
+
+def augmentation_grid(data, folder, seed):
+    """Ejemplos de entrenamiento sin alterar el estado aleatorio de los lotes."""
+    from modelo import train_transform, validation_transform
+    with torch.random.fork_rng(devices=[]):
+        torch.random.default_generator.manual_seed(seed)
+        images = datasets.ImageFolder(data / "train")
+        fig, axes = plt.subplots(5, 4, figsize=(10, 12))
+        for label, line in enumerate(axes):
+            image, _ = images[images.targets.index(label)]
+            for col, ax in enumerate(line):
+                tf = train_transform if col else validation_transform
+                ax.imshow(tf(image).permute(1, 2, 0))
+                ax.axis("off")
+            line[0].set_title(images.classes[label])
+        fig.tight_layout()
+        folder.mkdir(parents=True, exist_ok=True)
+        fig.savefig(folder / "aumento.png")
+        plt.close(fig)
+
+
+def experiment(args, name, seed, info):
+    cfg = MODELS[name]
+    folder = args.output_dir / f"{name}_s{seed}"
+    transfer = cfg.family in ("extractor", "partial")
+    limit = 1 if args.smoke else args.epochs or (30 if transfer else 100)
+    meta = dict(model=name, config=asdict(cfg), seed=seed, classes=CLASSES, recipe=code_version(),
+                imagenet=cfg.family != "cnn", layer4_lr=LR_LAYER4 if cfg.family == "partial" else None,
+                manifest=info["manifest"], smoke=args.smoke, monitor=args.monitor,
+                patience=args.patience, limit=limit, batch_size=args.batch_size,
+                workers=args.workers, python=platform.python_version(), torch=str(torch.__version__),
+                torchvision=str(torchvision.__version__), cuda=torch.version.cuda,
+                device=torch.cuda.get_device_name() if device.type == "cuda" else str(device))
+    result = folder / "metrics.json"
+    if result.exists():
+        saved = json.loads(result.read_text(encoding="utf-8"))
+        if (saved["meta"] != json.loads(json.dumps(meta))
+                or not (folder / "model.pth").is_file()
+                or sha256(folder / "model.pth") != saved.get("sha256")):
+            raise ValueError(f"{folder} incompatible. Usa otro --output-dir.")
+        print("Ya completado", folder)
+        return
+    print(name, seed, meta["device"], flush=True)
+    seed_all(seed)
+    if cfg.aug and cfg.family == "cnn":
+        augmentation_grid(args.data_dir, folder, seed)
+    net = build(cfg, len(CLASSES), pretrained=True).to(device)
+    val = loader(args, cfg, "val", seed)
+    phases = ["extractor", "parcial"] if cfg.family == "partial" else [cfg.family]
+    results = {}
+    for phase in phases:
+        # La fase parcial hereda los mejores pesos del extractor, nunca pesos de otra semilla.
+        seed_all(seed)
+        if transfer:
+            optimizer = configurar(net, phase)
         else:
-            waiting += 1
-            if waiting >= patience:
-                print(f"Early stopping: {patience} épocas sin mejorar. "
-                      f"Mejor val_accuracy: {best_acc:.4f}")
-                break
-    model.load_state_dict(best_weights)  # Recuperamos los mejores pesos
-    return history
+            optimizer = torch.optim.Adam((p for p in net.parameters() if p.requires_grad),
+                                         lr=cfg.lr, weight_decay=cfg.wd)
+        path = folder if phase == phases[-1] else folder / "extractor"
+        results[phase] = fit(net, loader(args, cfg, "train", seed), val, optimizer,
+                             limit, args.patience, args.monitor, path)
+        torch.save(dict(**meta, phase=phase, weights=net.state_dict()), path / "model.pth")
+    # metrics.json se escribe al final. Una ejecución interrumpida se repite desde su inicio.
+    tmp = result.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(meta=meta, phases=results, best=results[phases[-1]],
+                                   sha256=sha256(folder / "model.pth")),
+                              indent=2), encoding="utf-8")
+    tmp.replace(result)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Compara configuraciones de CNN.")
-    parser.add_argument("--data-dir", type=Path, default=ROOT / "data")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
-    parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--workers", type=int, default=4,
-                        help="Procesos que cargan las imágenes en paralelo.")
-    parser.add_argument("--seed", type=int, default=SEED, help="Semilla de entrenamiento.")
-    parser.add_argument(
-        "--experiments", nargs="+", choices=[e[0] for e in EXPERIMENTS],
-        help="Configuraciones que se entrenan (por defecto, todas).",
-    )
-    args = parser.parse_args()
-    if args.epochs < 1 or args.batch_size < 1:
-        parser.error("--epochs y --batch-size deben ser positivos.")
-    experiments = [e for e in EXPERIMENTS
-                   if args.experiments is None or e[0] in args.experiments]
-    print("Usando:", device)
-
-    # DATA SOURCE --------------------------------------------------
-    # Entrenamiento y validación están en carpetas distintas. El data
-    # augmentation solo se aplica al conjunto de entrenamiento.
-    train_dir = args.data_dir / "train"
-    validation_dir = args.data_dir / "val"
-    plain_train = datasets.ImageFolder(train_dir, transform=validation_transform)
-    augmented_train = datasets.ImageFolder(train_dir, transform=train_transform)
-    validation_set = datasets.ImageFolder(validation_dir, transform=validation_transform)
-    class_names = plain_train.classes
-    if len(class_names) < 2:
-        parser.error("Se necesitan al menos dos clases en data/train.")
-    if not 4 <= len(class_names) <= 7:
-        print("El enunciado recomienda entre 4 y 7 clases.")
-    if validation_set.classes != class_names:
-        parser.error("data/val debe tener las mismas carpetas de clase que data/train.")
-    check_image_counts(plain_train, train_dir, 20, parser)
-    check_image_counts(validation_set, validation_dir, 5, parser)
-
-    loader_options = dict(batch_size=args.batch_size, num_workers=args.workers,
-                          persistent_workers=args.workers > 0)
-    validation_loader = DataLoader(validation_set, **loader_options)
-
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    save_augmentation_examples(train_dir, args.output_dir / "augmentation.png")
-
-    results = []
-    best_accuracy = -1.0
-    best_name = None
-    for name, learning_rate, dropout, augment in experiments:
-        run_dir = args.output_dir / name
-        run_dir.mkdir(parents=True, exist_ok=True)
-        print(f"Configuración {name}: tasa={learning_rate}, dropout={dropout}, "
-              f"aumento={'sí' if augment else 'no'}")
-        torch.manual_seed(args.seed)
-        train_loader = DataLoader(
-            augmented_train if augment else plain_train, shuffle=True,
-            generator=torch.Generator().manual_seed(args.seed), **loader_options,
-        )
-
-        # MODEL --------------------------------------------------
-        model = crear_modelo(len(class_names), dropout).to(device)
-        optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
-
-        # TRAINING --------------------------------------------------
-        history = fit(model, train_loader, validation_loader, optimizer,
-                      args.epochs, PATIENCE)
-
-        with open(run_dir / "history.csv", "w", newline="") as file:
-            writer = csv.writer(file)
-            writer.writerow(["epoch", *history])
-            writer.writerows([i + 1, *values] for i, values in enumerate(zip(*history.values())))
-        save_history_plot(history, f"Entrenamiento: {name}", run_dir / "accuracy.png")
-
-        best_epoch = max(range(len(history["val_accuracy"])),
-                         key=history["val_accuracy"].__getitem__)
-        accuracy = history["val_accuracy"][best_epoch]
-        results.append({
-            "name": name,
-            "learning_rate": learning_rate,
-            "dropout": dropout,
-            "augmentation": augment,
-            "epochs_run": len(history["val_accuracy"]),
-            "best_epoch": best_epoch + 1,
-            "train_accuracy": history["accuracy"][best_epoch],
-            "validation_accuracy": accuracy,
-        })
-
-        # SAVING --------------------------------------------------
-        if accuracy > best_accuracy:
-            best_accuracy = accuracy
-            best_name = name
-            torch.save(model.state_dict(), args.output_dir / "model.pth")
-
-    (args.output_dir / "class_names.json").write_text(
-        json.dumps(class_names, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    (args.output_dir / "experiments.json").write_text(
-        json.dumps({
-            "seed": args.seed,
-            "epoch_limit": args.epochs,
-            "batch_size": args.batch_size,
-            "patience": PATIENCE,
-            "device": str(device),
-            "selected": best_name,
-            "runs": results,
-        }, indent=2) + "\n",
-        encoding="utf-8",
-    )
-    print(f"Modelo seleccionado: {best_name} ({best_accuracy:.2%} en validación).")
+def main(defaults=CORE):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--data-dir", type=Path, default=DEFAULT)
+    p.add_argument("--output-dir", type=Path, default=SERIES)
+    p.add_argument("--models", "--experiments", nargs="+", choices=list(MODELS), default=defaults)
+    p.add_argument("--seeds", "--seed", nargs="+", type=int, default=SEEDS)
+    p.add_argument("--monitor", choices=["val_accuracy", "val_loss"], default="val_accuracy")
+    p.add_argument("--epochs", type=int)
+    p.add_argument("--patience", type=int, default=10)
+    p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--batch-size", type=int, default=32)
+    p.add_argument("--smoke", action="store_true", help="20 fotos por partición, una época")
+    args = p.parse_args()
+    if min(args.batch_size, args.patience) < 1 or args.workers < 0 or (
+            args.epochs is not None and args.epochs < 1):
+        p.error("Comprueba lote, paciencia, trabajadores y épocas.")
+    if args.smoke:
+        args.output_dir /= "smoke"
+    if (args.output_dir / "selection.json").exists():
+        p.error("Esta serie ya tiene una selección cerrada.")
+    check_open(args.data_dir)
+    torch.set_num_threads(4)
+    info = verify(args.data_dir, ("train", "val"))
+    for seed in args.seeds:
+        for name in args.models:
+            experiment(args, name, seed, info)
 
 
 if __name__ == "__main__":

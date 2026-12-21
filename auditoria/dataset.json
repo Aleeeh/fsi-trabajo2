@@ -1,0 +1,13 @@
+{
+  "seed": 1337,
+  "threshold": 0.955,
+  "external": false,
+  "counts": {
+    "train": 2922,
+    "test": 365,
+    "duplicate": 16,
+    "val": 365,
+    "conflict": 2
+  },
+  "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4"
+}

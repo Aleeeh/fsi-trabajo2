@@ -1,0 +1,2 @@
+# Conservar los bytes exactos del manifiesto cuyo SHA-256 figura en dataset.json.
+auditoria/*.csv -text whitespace=cr-at-eol
