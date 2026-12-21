@@ -170,8 +170,9 @@ def verify(root, splits):
     for split in splits:
         folder = root / split
         files = {r["file"]: r["sha256"] for r in rows if r["split"] == split}
+        # Finder guarda preferencias de visualización junto a las imágenes.
         actual = {p.relative_to(folder).as_posix(): sha256(p) for p in folder.rglob("*")
-                  if p.is_file()}
+                  if p.is_file() and p.name != ".DS_Store"}
         if actual != files:
             raise ValueError(f"Contenido diferente del manifiesto en {split}")
     return info

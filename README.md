@@ -1,6 +1,11 @@
 # Clasificación de flores con CNN y ResNet18
 
-Práctica de FSI en PyTorch. El punto de entrada para entrenar en el PC con Windows y RTX 4070 es **[ROADMAP.md](ROADMAP.md)**. Incluye la preparación, los comandos por etapas y los criterios para interpretar la validación antes de usar el test.
+Práctica de FSI en PyTorch. Elegid la guía de vuestro equipo antes de preparar los datos.
+
+- **[Mac con chip M · Terminal y MPS](ROADMAP_MAC.md)**. Desde un clon limpio hasta la evaluación, con instrucciones para trabajar desde dos portátiles.
+- **[Windows con RTX 4070 · PowerShell y CUDA](ROADMAP.md)**. Entorno local y comandos por etapas.
+
+Reservad una sola evaluación final para todo el equipo. Cada copia local tiene su propio bloqueo de prueba.
 
 - [Memoria](MEMORIA.md) recoge los experimentos históricos y sus limitaciones.
 - [Auditoría](auditoria/) contiene el reparto v2, las parejas revisadas y el hash de referencia. Los archivos de imagen, pesos y ejecuciones se quedan en `outputs/`, fuera de Git.

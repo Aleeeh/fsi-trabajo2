@@ -93,6 +93,15 @@ class Pipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.data, ("train",))
 
+    def test_finder_metadata(self):
+        info = prepare(self.source, self.data)
+        folder = self.data / "train" / "roses"
+        (folder / ".DS_Store").write_bytes(b"Finder")
+        self.assertEqual(verify(self.data, ("train",)), info)
+        (folder / "extra.jpg").write_bytes(b"unexpected")
+        with self.assertRaises(ValueError):
+            verify(self.data, ("train",))
+
     def test_smoke_rejected(self):
         folder = self.series / "base_s1"
         folder.mkdir(parents=True)

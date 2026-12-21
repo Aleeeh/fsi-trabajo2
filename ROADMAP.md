@@ -1,5 +1,7 @@
 # Roadmap de entrenamiento local · FSI
 
+Esta guía utiliza PowerShell en Windows. Para Apple Silicon, sigue la **[guía de Mac con chip M](ROADMAP_MAC.md)**. Acordad qué equipo hará la única evaluación final antes de entrenar.
+
 **Punto de partida en este PC.** El reparto v2 y el entorno de GPU ya están preparados. Abre PowerShell y ejecuta los bloques 1, 3 y 4. El bloque 2 solo se necesita para reconstruir los datos o incorporar una prueba externa. Lee el 5 antes de cerrar la selección. Reserva el bloque 7 para el final.
 
 Los resultados previos son históricos. Un cambio de reparto obliga a reentrenar desde cero todas las CNN y a partir de los pesos de ImageNet para cada nueva ResNet. No reutilices los modelos entrenados en el reparto anterior.
