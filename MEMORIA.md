@@ -22,7 +22,7 @@ comunes (transformaciones y `crear_modelo()`) en `modelo.py`.
 | Migración a PyTorch | `modelo.py`, `train.py`, `evaluate.py`, `predict.py` | Hecho el 16 de diciembre de 2026 |
 | Entrenamiento y selección en PyTorch (v1 y v2) | `outputs/torch-mejora1/` | Referencia seleccionada con 71,74 % en validación y 75,20 % en prueba |
 | v3: tasa de aprendizaje y dropout sobre la referencia | `outputs/torch-v3/` | Hecho el 18 de diciembre de 2026. Dropout 0,40 seleccionado con 72,01 % en validación |
-| Transfer learning y fine-tuning | Esquema de *Redes neuronales 9* | Pendiente |
+| Transfer learning con ResNet18 | `transfer.py`, `informe/transfer/` | Hecho el 18 de diciembre de 2026. T2 (fine-tuning de layer4) seleccionado con 94,02 % en validación y 91,83 % en prueba |
 
 Anotar la fecha y el cambio en cada nuevo hito, junto con el archivo o resultado
 que permite comprobarlo. Si una variante empeora, conservar su resultado
@@ -184,3 +184,222 @@ y aspecto.
 
 La exactitud en prueba superó la de validación (72,01 %) en 2,65 puntos
 porcentuales. Son medidas sobre dos particiones distintas del mismo dataset.
+
+## Transfer learning (ResNet18)
+
+Se probó una ResNet18 preentrenada en ImageNet, con `transfer.py`, sobre el
+mismo reparto y la misma semilla (1337) que la CNN propia. Todos los
+experimentos usan entradas de 224 × 224 con la normalización de ImageNet,
+Adam, lotes de 32 y paciencia 10 (máximo 30 épocas). Se entrenaron en una CPU
+de 4 núcleos. Las curvas, las matrices de confusión y las métricas de cada
+experimento están en `informe/transfer/`.
+
+### Diseño
+
+| Experimento | Qué se entrena | Tasa de aprendizaje | Aumento | Parte de |
+| --- | --- | --- | --- | --- |
+| T1 extractor | Solo `fc` | 1e-3 | No | |
+| T2 fine-tuning layer4 | `layer4` y `fc` | 1e-4 en layer4, 1e-3 en fc | No | T1 |
+| T3 extractor con aumento | Solo `fc` | 1e-3 | Sí | |
+| T3b fine-tuning con aumento | `layer4` y `fc` | 1e-4 en layer4, 1e-3 en fc | Sí | T3 |
+
+Las capas de normalización por lotes congeladas se mantienen en modo `eval`,
+también al descongelar `layer4`. T2 y T3b parten del mejor modelo de T1 y T3.
+
+### Resultados
+
+| Experimento | Épocas | Mejor época | Exactitud de entrenamiento | Exactitud de validación | Pérdida de validación | Tiempo (s) | Parámetros entrenables |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| T1 extractor | 17 | 7 | 92,50 % | 90,49 % | 0,3032 | 794,0 | 2.565 |
+| T2 fine-tuning layer4 | 21 | 11 | 99,80 % | **94,02 %** | 0,2021 | 1.235,7 | 8.391.173 |
+| T3 extractor con aumento | 17 | 7 | 89,60 % | 88,86 % | 0,3349 | 740,8 | 2.565 |
+| T3b fine-tuning con aumento | 15 | 5 | 95,87 % | 93,48 % | 0,2424 | 811,7 | 8.391.173 |
+
+Se seleccionó T2 por tener la mayor exactitud de validación y se evaluó en
+prueba: acertó el **91,83 %** de las 367 fotos.
+
+| Clase | Precisión | Recall | F1 | Fotos |
+| --- | ---: | ---: | ---: | ---: |
+| daisy | 0,8971 | 0,9683 | 0,9313 | 63 |
+| dandelion | 0,9663 | 0,9556 | 0,9609 | 90 |
+| roses | 0,8710 | 0,8438 | 0,8571 | 64 |
+| sunflowers | 0,9306 | 0,9571 | 0,9437 | 70 |
+| tulips | 0,9079 | 0,8625 | 0,8846 | 80 |
+| **accuracy** | | | 0,9183 | 367 |
+| **macro avg** | 0,9146 | 0,9174 | 0,9155 | 367 |
+| **weighted avg** | 0,9182 | 0,9183 | 0,9178 | 367 |
+
+### Comparativa
+
+- **CNN propia frente a ResNet18:** 74,66 % en prueba frente a 91,83 %, una
+  mejora de 17,17 puntos.
+- **Sobreajuste:** T2 llega al 99,8 % de exactitud de entrenamiento, pero su
+  validación sigue siendo la mejor.
+- **Aumento de datos:** bajó la validación en T3 (88,86 %) frente a T1
+  (90,49 %) y en T3b (93,48 %) frente a T2 (94,02 %). No ayudó aquí.
+- **Clases confundidas:** roses y tulips tienen el menor F1 (0,8571 y 0,8846).
+  En la matriz de prueba, 6 rosas se predijeron como tulipanes y 7 tulipanes
+  como rosas.
+
+Es una sola ejecución con una sola semilla, así que las diferencias pequeñas,
+como la de T2 frente a T3b (0,54 puntos en validación), pueden ser ruido. El
+salto frente a la CNN propia es mucho mayor que ese margen. Los resultados
+están también en el diario de experimentos (Claude Doc).
+
+## Repetición en GPU, semillas y mejora de la CNN propia (19-12-2026)
+
+Todo lo anterior se entrenó en CPU. Esta parte se repitió y se amplió en una
+NVIDIA RTX 4070, y cada log comprueba que el dispositivo es `cuda` (los
+scripts nuevos se detienen si no lo es). Los resultados están en
+`informe/transfer_gpu/`, `informe/gpu_semillas/` e `informe/cnn_mejoras/`.
+
+### Entorno y cambios de código (y por qué)
+
+- **Entorno:** venv nuevo con `torch 2.6.0+cu124` y `torchvision 0.21.0+cu124`
+  (en este PC no había torch instalado; el entrenamiento anterior se hizo en
+  CPU). Motivo: una época de ResNet18 pasa de decenas de
+  segundos a 3-4 s; el transfer learning completo tarda 346 s en vez de unos
+  3.580 s.
+- **Reparto regenerado:** el `data/` local venía de un reparto antiguo de 3670
+  fotos (train 2936, val 367, test 367). Se regeneró con `prepare_data.py`
+  desde `flower_photos.tgz`, que excluye la foto duplicada con etiquetas
+  contradictorias: 2933 / 368 / 367, igual que en la sección *Datos*.
+- **`--seed` en `train.py` y `transfer.py`** (por defecto 1337, así que el
+  comportamiento no cambia): hace falta para repetir con 3 semillas.
+- **`crear_modelo_v2` en `modelo.py`:** CNN con dropout, BatchNorm opcional y
+  número de bloques y filtros configurables. `crear_modelo` no se toca.
+- **Scripts nuevos:** `exp_comun.py` (entrenar, guardar y exigir CUDA),
+  `semillas.py` (paso 1) y `cnn_mejoras.py` (paso 2); `add_motivos.py` escribe
+  la columna `motivo` de los `resumen.csv`.
+- **Herramienta:** los comandos y los logs se lanzaron con `fastsh` (servidor
+  MCP de shell que recorta la salida para gastar menos tokens). No afecta a los
+  resultados.
+
+### Repetición del transfer learning en GPU (semilla 1337)
+
+Comando: `python transfer.py --report-dir informe/transfer_gpu --output-dir outputs/transfer_gpu`
+
+| Experimento | Épocas | Mejor época | Val | Tiempo (s) |
+| --- | ---: | ---: | ---: | ---: |
+| T1 extractor | 17 | 7 | 90,49 % | 99,5 |
+| T2 fine-tuning layer4 | 15 | 5 | 92,93 % | 62,3 |
+| T3 extractor con aumento | 17 | 7 | 88,86 % | 70,8 |
+| T3b fine-tuning con aumento | 30 | 24 | 93,48 % | 113,8 |
+
+Los extractores (T1 y T3) dan exactamente la validación de la CPU. El
+fine-tuning no: T2 baja de 94,02 % a 92,93 % y T3b pasa de 15 a 30 épocas. La
+GPU no es determinista en el fine-tuning, y por eso ganó T3b (93,73 % en test)
+y no T2 (91,83 % en la CPU). Es una diferencia de unas 7 fotos, que es la
+razón de hacer el paso siguiente.
+
+### Paso 1: tres semillas
+
+Motivo: una sola ejecución no permite saber si las diferencias son reales. Se
+repitieron con las semillas 1337, 1338 y 1339 la CNN base (dropout 0,40, lr
+1e-3, sin aumento, hasta 100 épocas) y el fine-tuning de ResNet18 sin aumento
+(T2) y con aumento (T3b), con la configuración de `transfer.py`. Solo cambia la
+semilla de entrenamiento. La selección es siempre por validación y el test solo
+se informa. Duración: 1.589 s.
+
+Comando: `python semillas.py` (sale en `informe/gpu_semillas/`)
+
+| Modelo | Val (media ± desv.) | Test (media ± desv.) |
+| --- | ---: | ---: |
+| CNN base | 72,74 % ± 5,54 | 75,57 % ± 3,87 |
+| ResNet18 T2 (sin aumento) | 93,21 % ± 0,27 | 93,55 % ± 0,42 |
+| ResNet18 T3b (con aumento) | 93,12 % ± 0,63 | 92,28 % ± 2,06 |
+
+La desviación es la muestral (n = 3). Resultados por semilla en
+`por_semilla.csv`; figura: `informe/gpu_semillas/barras_semillas.png`.
+
+- La **CNN propia varía mucho** entre semillas (val de 67,9 % a 78,8 %). Con ese
+  ruido, una sola ejecución no sirve para comparar variantes que difieren 2-3
+  puntos.
+- **ResNet18 T2 es muy estable** (desviación de 0,27 puntos en val).
+- **El aumento no ayuda:** T3b no supera a T2 (val -0,1 puntos, test -1,3) y
+  añade variabilidad (un test de 89,92 % con la semilla 1338). Con solo 3
+  semillas no se puede afirmar que la diferencia sea significativa, pero no
+  hay evidencia de que ayude.
+
+### Paso 2: mejorar la CNN propia
+
+Motivo: la CNN de la memoria tiene train y val casi iguales (74 % y 72 %), es
+decir, se queda corta y no sobreajusta. Se prueba un factor cada vez (semilla
+1337, sin aumento salvo que se indique); la prueba se adopta solo si supera la
+validación de la mejor vigente y si no, se descarta. Duración: 1.597 s.
+
+Comando: `python cnn_mejoras.py` (sale en `informe/cnn_mejoras/`)
+
+| Prueba | Cambio | Val | Train | Decisión |
+| --- | --- | ---: | ---: | --- |
+| referencia | dropout 0,40, 32/64/128, lr 1e-3 | 75,00 % | 78,01 % | punto de partida |
+| E_bn | + BatchNorm | 73,37 % | 76,27 % | descartada |
+| E_f | doble de filtros (64/128/256) | 78,53 % | 85,41 % | **adoptada** |
+| E_b4 | + cuarto bloque (256) | 81,52 % | 92,91 % | **adoptada** |
+| E_lr3e-3 | lr 3e-3 | 76,09 % | 84,96 % | descartada |
+| E_lr3e-4 | lr 3e-4 | 79,08 % | 85,00 % | descartada |
+| E_do02 | dropout 0,2 | 83,97 % | 96,90 % | **adoptada** |
+| E_do05 | dropout 0,5 | 81,25 % | 96,69 % | descartada |
+| E_aug | + aumento de datos | 81,79 % | 87,96 % | descartada |
+
+El motivo de cada prueba y la conclusión están en la columna `motivo` de
+`informe/cnn_mejoras/resumen.csv`. Figura: `informe/cnn_mejoras/comparacion_validacion.png`.
+
+**Mejor CNN propia: E_do02** (4 bloques 64/128/256/256, dropout 0,2, lr 1e-3,
+sin aumento; 962.181 parámetros). Se evaluó una sola vez en test: **81,74 %**
+(367 fotos), frente al 74,66 % de la CNN de la memoria. Matriz:
+`informe/cnn_mejoras/mejor_test_matriz.png`; informe por clase en
+`mejor_test_report.txt` (el menor F1 es roses, 0,6772).
+
+| Clase | Precisión | Recall | F1 | Fotos |
+| --- | ---: | ---: | ---: | ---: |
+| daisy | 0,8056 | 0,9206 | 0,8593 | 63 |
+| dandelion | 0,8851 | 0,8556 | 0,8701 | 90 |
+| roses | 0,6825 | 0,6719 | 0,6772 | 64 |
+| sunflowers | 0,8732 | 0,8857 | 0,8794 | 70 |
+| tulips | 0,8108 | 0,7500 | 0,7792 | 80 |
+
+**Limitaciones.** La búsqueda es voraz y con una sola semilla. Como la CNN
+varía ±5,5 puntos entre semillas (paso 1), BatchNorm (-1,6 puntos) y las
+mejoras de lr o dropout de 2-3 puntos están dentro de ese ruido; las dos
+mejoras mayores (filtros y cuarto bloque, +3,5 y +3,0) y el avance acumulado
+(+9 puntos de val) son más difíciles de explicar solo por azar, pero habría que
+repetirlas con 3 semillas para confirmarlo. Aun mejorada, la CNN propia queda
+unos 11 puntos por debajo del transfer learning (92-94 %).
+
+### Mejor CNN propia con 3 semillas
+
+Motivo: en el paso 2, E_do02 se evaluó con una sola semilla (val 83,97 %, test
+81,74 %). Como la CNN base varió ±5,5 puntos entre semillas, hacía falta
+repetirla para saber si esa mejora era real o ruido de una sola ejecución. Se
+ejecutó a mano en la terminal, con la misma configuración (4 bloques
+64/128/256/256, dropout 0,2, lr 1e-3, sin aumento, paciencia 10, máx. 100
+épocas) y selección por validación.
+
+Comando: `python -u semillas_cnn_mejor.py --seeds 1337 1338 1339`
+(resultados en `informe/cnn_mejor_semillas/`; figura `barras_semillas.png`)
+
+| Semilla | Mejor época | Train | Val | Test |
+| --- | ---: | ---: | ---: | ---: |
+| 1337 | 43 | 92,84 % | 83,15 % | 77,66 % |
+| 1338 | 44 | 93,18 % | 80,98 % | 79,84 % |
+| 1339 | 40 | 92,47 % | 80,98 % | 82,29 % |
+| **Media ± desv.** | | | **81,70 ± 1,26 %** | **79,93 ± 2,32 %** |
+
+La desviación es la muestral (n = 3). Las cifras salen de `por_semilla.csv` y
+`resumen.csv`.
+
+- **No se reproduce exactamente el paso 2:** con la misma semilla 1337 la
+  validación fue 83,15 % (antes 83,97 %) y el test 77,66 % (antes 81,74 %). Es
+  el no determinismo de la GPU, el mismo que ya apareció en el fine-tuning de
+  ResNet18.
+- **Mejora no concluyente:** frente a la CNN base (test 75,57 ± 3,87 % con 3
+  semillas) la media sube unos 4,4 puntos, pero con desviaciones de 2-4 puntos y
+  solo 3 semillas no se puede asegurar que sea significativa. La cifra de 81,74 %
+  del paso 2 fue la más favorable de las cuatro ejecuciones de E_do02; lo
+  representativo es ~80 %.
+- **Sigue sobreajustando:** train ~92-93 % frente a val ~81-83 %. La brecha
+  train-val es lo que limita a la CNN propia; el aumento de datos y más
+  dropout no la cerraron en el paso 2.
+- **Frente a ResNet18:** la CNN propia queda a unos 13 puntos de ResNet18 T2
+  (test 93,55 ± 0,42 %).

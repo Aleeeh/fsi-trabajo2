@@ -1,0 +1,19 @@
+{
+  "prueba": "E_do02",
+  "config": {
+    "dropout": 0.2,
+    "bn": false,
+    "filtros": [
+      64,
+      128,
+      256,
+      256
+    ],
+    "lr": 0.001,
+    "aumento": false
+  },
+  "val_accuracy": 0.8396739130434783,
+  "test_accuracy": 0.8174386920980926,
+  "imagenes_test": 367,
+  "dispositivo": "cuda"
+}

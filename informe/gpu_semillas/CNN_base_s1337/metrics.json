@@ -1,0 +1,13 @@
+{
+  "modelo": "CNN_base",
+  "semilla": 1337,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 67,
+  "mejor_epoca": 57,
+  "train_accuracy": 0.7623593590180703,
+  "val_accuracy": 0.7146739130434783,
+  "val_loss": 0.7736246793166451,
+  "tiempo_segundos": 122.4,
+  "parametros_entrenables": 93893,
+  "test_accuracy": 0.7629427792915532
+}

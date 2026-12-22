@@ -128,6 +128,7 @@ def main():
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--workers", type=int, default=4,
                         help="Procesos que cargan las imágenes en paralelo.")
+    parser.add_argument("--seed", type=int, default=SEED, help="Semilla de entrenamiento.")
     parser.add_argument(
         "--experiments", nargs="+", choices=[e[0] for e in EXPERIMENTS],
         help="Configuraciones que se entrenan (por defecto, todas).",
@@ -172,10 +173,10 @@ def main():
         run_dir.mkdir(parents=True, exist_ok=True)
         print(f"Configuración {name}: tasa={learning_rate}, dropout={dropout}, "
               f"aumento={'sí' if augment else 'no'}")
-        torch.manual_seed(SEED)
+        torch.manual_seed(args.seed)
         train_loader = DataLoader(
             augmented_train if augment else plain_train, shuffle=True,
-            generator=torch.Generator().manual_seed(SEED), **loader_options,
+            generator=torch.Generator().manual_seed(args.seed), **loader_options,
         )
 
         # MODEL --------------------------------------------------
@@ -218,7 +219,7 @@ def main():
     )
     (args.output_dir / "experiments.json").write_text(
         json.dumps({
-            "seed": SEED,
+            "seed": args.seed,
             "epoch_limit": args.epochs,
             "batch_size": args.batch_size,
             "patience": PATIENCE,

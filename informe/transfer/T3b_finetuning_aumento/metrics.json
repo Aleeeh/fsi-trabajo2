@@ -1,0 +1,13 @@
+{
+  "experimento": "T3b_finetuning_aumento",
+  "modo": "parcial",
+  "aumento": true,
+  "parte_de": "T3_extractor_aumento",
+  "epocas_ejecutadas": 15,
+  "mejor_epoca": 5,
+  "train_accuracy": 0.958745311967269,
+  "val_accuracy": 0.9347826086956522,
+  "val_loss": 0.24237927977684076,
+  "tiempo_segundos": 811.7,
+  "parametros_entrenables": 8391173
+}

@@ -1,0 +1,2 @@
+﻿modelo,n_semillas,val_media,val_std,test_media,test_std,tiempo_medio_s,motivo
+CNN_E_do02,3,0.8170289855072465,0.012551092808470117,0.7992733878292461,0.023174115934919307,156.0,"E_do02 fue la mejor CNN propia con la semilla 1337 (val 0,8397; test 0,8174). Como la CNN base varió ±5,5 puntos entre semillas, se repite con las semillas indicadas para saber si esa mejora es real o ruido de una sola ejecución. La selección de cada ejecución es por validación; el test solo se informa."

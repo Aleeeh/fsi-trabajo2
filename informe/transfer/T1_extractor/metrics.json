@@ -1,0 +1,13 @@
+{
+  "experimento": "T1_extractor",
+  "modo": "extractor",
+  "aumento": false,
+  "parte_de": null,
+  "epocas_ejecutadas": 17,
+  "mejor_epoca": 7,
+  "train_accuracy": 0.9249914763041255,
+  "val_accuracy": 0.904891304347826,
+  "val_loss": 0.3032068629627642,
+  "tiempo_segundos": 794.0,
+  "parametros_entrenables": 2565
+}

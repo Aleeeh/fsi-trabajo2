@@ -1,0 +1,16 @@
+{
+  "prueba": "E_do05",
+  "dropout": 0.5,
+  "bn": false,
+  "filtros": "(64, 128, 256, 256)",
+  "lr": 0.001,
+  "aumento": false,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 64,
+  "mejor_epoca": 54,
+  "train_accuracy": 0.966928060006819,
+  "val_accuracy": 0.8125,
+  "val_loss": 0.8388844806215038,
+  "tiempo_segundos": 208.5,
+  "parametros_entrenables": 962181
+}

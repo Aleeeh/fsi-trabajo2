@@ -1,0 +1,16 @@
+{
+  "prueba": "E_lr3e-4",
+  "dropout": 0.4,
+  "bn": false,
+  "filtros": "(64, 128, 256, 256)",
+  "lr": 0.0003,
+  "aumento": false,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 62,
+  "mejor_epoca": 52,
+  "train_accuracy": 0.849982952608251,
+  "val_accuracy": 0.7907608695652174,
+  "val_loss": 0.6436865744383439,
+  "tiempo_segundos": 204.9,
+  "parametros_entrenables": 962181
+}

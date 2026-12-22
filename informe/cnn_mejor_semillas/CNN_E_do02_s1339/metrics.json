@@ -1,0 +1,13 @@
+{
+  "modelo": "CNN_E_do02",
+  "semilla": 1339,
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 50,
+  "mejor_epoca": 40,
+  "train_accuracy": 0.9246505284691442,
+  "val_accuracy": 0.8097826086956522,
+  "val_loss": 0.6430294591447582,
+  "tiempo_segundos": 149.5,
+  "parametros_entrenables": 962181,
+  "test_accuracy": 0.8228882833787466
+}

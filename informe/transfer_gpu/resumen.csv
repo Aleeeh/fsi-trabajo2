@@ -1,0 +1,5 @@
+experimento,modo,aumento,parte_de,epocas_ejecutadas,mejor_epoca,train_accuracy,val_accuracy,val_loss,tiempo_segundos,parametros_entrenables
+T1_extractor,extractor,False,,17,7,0.9249914763041255,0.904891304347826,0.30321842885535694,99.5,2565
+T2_finetuning_layer4,parcial,False,T1_extractor,15,5,0.9993181043300375,0.9293478260869565,0.3021244172654722,62.3,8391173
+T3_extractor_aumento,extractor,True,,17,7,0.8960109103307194,0.8885869565217391,0.3349230548609858,70.8,2565
+T3b_finetuning_aumento,parcial,True,T3_extractor_aumento,30,24,0.9907944084555063,0.9347826086956522,0.34210402615692304,113.8,8391173

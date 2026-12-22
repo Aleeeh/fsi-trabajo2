@@ -1,0 +1,15 @@
+{
+  "modelo": "ResNet18_T3b",
+  "semilla": 1339,
+  "aumento": true,
+  "fase": "parcial",
+  "dispositivo": "cuda",
+  "epocas_ejecutadas": 15,
+  "mejor_epoca": 5,
+  "train_accuracy": 0.9686327991817252,
+  "val_accuracy": 0.9239130434782609,
+  "val_loss": 0.26307540419309033,
+  "tiempo_segundos": 75.0,
+  "parametros_entrenables": 8391173,
+  "test_accuracy": 0.9318801089918256
+}
