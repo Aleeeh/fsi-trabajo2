@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "model": "t3b",
+    "config": {
+      "family": "partial",
+      "filters": [
+        32,
+        64,
+        128
+      ],
+      "dropout": 0,
+      "aug": true,
+      "lr": 0.001,
+      "wd": 0.0,
+      "bn": false
+    },
+    "seed": 1338,
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "recipe": {
+      "train.py": "cf408c6b71a46f6eec762fa1f6f14a72f3a7ac210033a47d6908eed2ab2d183c",
+      "modelo.py": "27652df6a507b1b58eb1d1e225ad2109396de15f05ec44240a56c3242fdcc121",
+      "transfer.py": "b610196761cf7db61ce57397f716d197f36f2a1dfa818b2100136a58e0eff02d"
+    },
+    "imagenet": true,
+    "layer4_lr": 0.0001,
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "smoke": false,
+    "monitor": "val_accuracy",
+    "patience": 10,
+    "limit": 30,
+    "batch_size": 32,
+    "workers": 2,
+    "python": "3.13.14",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "device": "NVIDIA GeForce RTX 4070"
+  },
+  "phases": {
+    "extractor": {
+      "epoch": 23,
+      "loss": 0.22965169163047247,
+      "accuracy": 0.919233401779603,
+      "val_loss": 0.26811616118640114,
+      "val_accuracy": 0.9287671232876712,
+      "epochs": 30,
+      "seconds": 188.72,
+      "trainable": 2565
+    },
+    "parcial": {
+      "epoch": 13,
+      "loss": 0.038307642196046925,
+      "accuracy": 0.9880219028062971,
+      "val_loss": 0.21916064924164994,
+      "val_accuracy": 0.9534246575342465,
+      "epochs": 23,
+      "seconds": 141.34,
+      "trainable": 8391173
+    }
+  },
+  "best": {
+    "epoch": 13,
+    "loss": 0.038307642196046925,
+    "accuracy": 0.9880219028062971,
+    "val_loss": 0.21916064924164994,
+    "val_accuracy": 0.9534246575342465,
+    "epochs": 23,
+    "seconds": 141.34,
+    "trainable": 8391173
+  },
+  "sha256": "e6421b12af3d9a00908f65d926bec45391c83983ec9335b94d1c05eb98501238"
+}

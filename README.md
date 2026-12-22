@@ -1,5 +1,9 @@
 # Clasificación de flores con CNN y ResNet18
 
+**[Resultados v2 y análisis antes del test](informe/v2/README.md)** · [27 curvas](informe/v2/curvas.md) · [Pesos por semilla](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/entrenamiento-v2-27)
+
+La serie principal ya está entrenada. En validación destacan E_aug (83,65 %) y T3b (95,34 %), medias de tres semillas. La selección sigue abierta. El test v2 queda reservado para una única evaluación del equipo.
+
 Práctica de FSI en PyTorch. Elegid la guía de vuestro equipo antes de preparar los datos.
 
 - **[Mac con chip M · Terminal y MPS](ROADMAP_MAC.md)**. Desde un clon limpio hasta la evaluación, con instrucciones para trabajar desde dos portátiles.
@@ -8,7 +12,7 @@ Práctica de FSI en PyTorch. Elegid la guía de vuestro equipo antes de preparar
 Reservad una sola evaluación final para todo el equipo. Cada copia local tiene su propio bloqueo de prueba.
 
 - [Memoria](MEMORIA.md) recoge los experimentos históricos y sus limitaciones.
-- [Auditoría](auditoria/) contiene el reparto v2, las parejas revisadas y el hash de referencia. Los archivos de imagen, pesos y ejecuciones se quedan en `outputs/`, fuera de Git.
+- [Auditoría](auditoria/) contiene el reparto v2, las parejas revisadas y el hash de referencia. Los originales y los pesos se mantienen fuera del historial de Git. El informe incluye copias de métricas y figuras.
 - [Estado de la entrega](PENDIENTES.md) separa las tareas implementadas de las que requieren el entrenamiento completo.
 
 ## Elección de los datos

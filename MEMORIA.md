@@ -1,6 +1,10 @@
 # Memoria de trabajo · Clasificación de flores con una CNN
 
-## Revisión del protocolo y resultados pendientes
+## Resultados v2 de validación
+
+El [informe de los 27 entrenamientos](informe/v2/README.md) recoge las curvas, errores y comparaciones sobre el reparto interno corregido. La CNN con aumento obtuvo 83,65 ± 1,61 % y ResNet18 con ajuste parcial y aumento, 95,34 ± 0,27 %. Las cifras son medias de validación. Aún no se ha evaluado el test v2.
+
+## Revisión del protocolo histórico
 
 Los resultados que siguen corresponden al [PR original](https://github.com/Aleeeh/fsi-trabajo2/tree/0cc9ad3).
 Las rutas y órdenes antiguas se conservan como registro histórico. Para repetir
@@ -16,7 +20,7 @@ son exploratorias. Se eligieron los pesos por validación, pero el test ya se co
 La rama nueva descarta dos etiquetas contradictorias y 16 copias redundantes.
 El manifiesto contiene 2.922 imágenes de entrenamiento, 365 de validación y 365
 de prueba interna. Las ejecuciones breves de verificación no estiman rendimiento.
-Faltan el reentrenamiento, la selección cerrada y el informe final. Si se usan
+Faltan el cierre de la selección y el informe final. Si se usan
 fotos externas, se debe documentar su procedencia y el nuevo reparto.
 
 ---
