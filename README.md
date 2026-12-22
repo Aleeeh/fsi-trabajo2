@@ -1,5 +1,7 @@
 # Clasificación de flores con CNN y ResNet18
 
+[Diario experimental · decisiones, motivos y pruebas pendientes](DIARIO_EXPERIMENTAL.md)
+
 **[Resultados v2 y análisis antes del test](informe/v2/README.md)** · [27 curvas](informe/v2/curvas.md) · [Pesos por semilla](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/entrenamiento-v2-27)
 
 La serie principal ya está entrenada. En validación destacan E_aug (83,65 %) y T3b (95,34 %), medias de tres semillas. La selección sigue abierta. El test v2 queda reservado para una única evaluación del equipo.
