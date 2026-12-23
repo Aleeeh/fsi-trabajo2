@@ -14,7 +14,8 @@ La guía vigente es [ROADMAP.md](ROADMAP.md). La memoria y las figuras de inform
 
 - [x] Elegir el reparto interno v2.
 - [x] Completar 27 entrenamientos y [analizar la validación](informe/v2/README.md).
-- [x] Probar una tasa menor y las demás variantes de [la segunda ronda](informe/ronda2/README.md). T5 lidera la validación. La selección sigue abierta.
-- [ ] Cerrar la selección, evaluar una vez y documentar el alcance de las conclusiones.
-- [ ] Añadir resultados, figuras con créditos, errores y limitaciones a MEMORIA.md. Exportar el PDF de entrega.
+- [x] Completar la [segunda ronda](informe/ronda2/README.md) y la [tercera](informe/ronda3/README.md).
+- [x] Cerrar la [selección de T5](informe/cierre/README.md), semilla 1337, época 15.
+- [x] Preparar la [memoria en LaTeX](memoria-latex/main.tex), el [PDF](memoria-latex/main.pdf) y el [cuaderno](Defensa.ipynb).
+- [ ] Cuando se autorice, evaluar solo T5 en un único equipo, revisar errores y completar el capítulo 13, el resumen y las conclusiones.
 - [ ] Revisar con el compañero y decidir cómo integrar esta rama con el PR original.

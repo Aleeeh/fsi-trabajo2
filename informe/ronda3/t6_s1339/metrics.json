@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "model": "t6",
+    "config": {
+      "family": "partial",
+      "filters": [
+        32,
+        64,
+        128
+      ],
+      "dropout": 0,
+      "aug": false,
+      "lr": 0.001,
+      "wd": 0.0,
+      "bn": false,
+      "layer4_lr": 0.0001,
+      "plateau": true,
+      "smoothing": 0.0,
+      "crop": false,
+      "erase": false
+    },
+    "seed": 1339,
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "recipe": {
+      "train.py": "3fdb9257b326d58d150f5369a4f88d41a27b68d8f84e8fa4c2bc67aada9fa881",
+      "modelo.py": "9a38a51ee82a0e4486f411dd388424d01837223708b2314d0276325121f8c484",
+      "transfer.py": "d03555451a978b72a3245a306a7fc2fc24d94450b3d53bc99eee4696a2fb5611"
+    },
+    "imagenet": true,
+    "layer4_lr": 0.0001,
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "smoke": false,
+    "monitor": "val_accuracy",
+    "patience": 10,
+    "limit": 30,
+    "batch_size": 32,
+    "workers": 2,
+    "python": "3.13.14",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "device": "NVIDIA GeForce RTX 4070"
+  },
+  "phases": {
+    "extractor": {
+      "epoch": 22,
+      "loss": 0.1346529028254123,
+      "accuracy": 0.9579055441478439,
+      "val_loss": 0.2689918277198321,
+      "val_accuracy": 0.9342465753424658,
+      "epochs": 30,
+      "seconds": 191.98,
+      "trainable": 2565
+    },
+    "parcial": {
+      "epoch": 6,
+      "loss": 0.014792191538072798,
+      "accuracy": 0.9958932238193019,
+      "val_loss": 0.25876716718281784,
+      "val_accuracy": 0.947945205479452,
+      "lr_layer4": 0.0001,
+      "lr_fc": 0.001,
+      "epochs": 16,
+      "seconds": 105.37,
+      "trainable": 8391173
+    }
+  },
+  "best": {
+    "epoch": 6,
+    "loss": 0.014792191538072798,
+    "accuracy": 0.9958932238193019,
+    "val_loss": 0.25876716718281784,
+    "val_accuracy": 0.947945205479452,
+    "lr_layer4": 0.0001,
+    "lr_fc": 0.001,
+    "epochs": 16,
+    "seconds": 105.37,
+    "trainable": 8391173
+  },
+  "sha256": "f5d1d35026e4cd30b6919a54476cc64bd18ec26c324a29b748ebbe26b81714ea"
+}

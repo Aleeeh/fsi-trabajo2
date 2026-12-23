@@ -1,0 +1,45 @@
+{
+  "protocol": {
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "monitor": "val_accuracy",
+    "batch_size": 32,
+    "patience": 10,
+    "workers": 2,
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "device": "NVIDIA GeForce RTX 4070",
+    "recipe": {
+      "train.py": "3fdb9257b326d58d150f5369a4f88d41a27b68d8f84e8fa4c2bc67aada9fa881",
+      "modelo.py": "9a38a51ee82a0e4486f411dd388424d01837223708b2314d0276325121f8c484",
+      "transfer.py": "d03555451a978b72a3245a306a7fc2fc24d94450b3d53bc99eee4696a2fb5611"
+    },
+    "python": "3.13.14",
+    "cuda": "12.4"
+  },
+  "candidates": [
+    "t6",
+    "t7"
+  ],
+  "seeds": [
+    1337,
+    1338,
+    1339
+  ],
+  "winner": {
+    "model": "t7",
+    "n": 3,
+    "val_mean": 0.9598173515981735,
+    "val_sd": 0.004185000634662911,
+    "loss_mean": 0.18690574582853273,
+    "seconds_mean": 386.43
+  },
+  "checkpoint": "t7_s1337/model.pth",
+  "sha256": "b0c82894d1e7b3f86ac924a2a8221114fff9ef9bd5b5d10ccdd7201fe8369df4"
+}

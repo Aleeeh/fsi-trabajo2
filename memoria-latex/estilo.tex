@@ -1,0 +1,25 @@
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,graphicx,booktabs,tabularx,xcolor,geometry,fancyhdr,hyperref}
+\geometry{left=23mm,right=23mm,top=25mm,bottom=25mm,headheight=15pt}
+\definecolor{verde}{HTML}{006856}
+\definecolor{tinta}{HTML}{153448}
+\definecolor{gris}{HTML}{456473}
+\hypersetup{colorlinks=true,linkcolor=verde,urlcolor=verde,pdftitle={Clasificación de flores con CNN y ResNet18}}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\linespread{1.12}
+\setlength{\parskip}{8pt}
+\renewcommand{\arraystretch}{1.22}
+\renewcommand{\contentsname}{Índice}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{verde}\bfseries FSI \enspace / \enspace PRÁCTICA 2}
+\fancyhead[R]{\small\color{gris}Clasificación de flores}
+\fancyfoot[L]{\footnotesize\color{gris}ULPGC \enspace / \enspace Curso \curso}
+\fancyfoot[R]{\color{verde}\bfseries\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcommand{\capitulo}[1]{\clearpage\section[#1]{\color{tinta}#1}}
+\newcommand{\tema}[1]{\par\medskip{\large\bfseries\color{verde}#1\par}\nopagebreak}
+\newcommand{\nota}[1]{\par\smallskip{\color{verde}\hrule height 1pt}\smallskip{\color{tinta}\bfseries #1\par}}
+\newcommand{\figura}[3][1]{\par\begingroup\centering\includegraphics[width=#1\linewidth]{figuras/#2}\par\endgroup{\small\color{gris}#3\par}}
+\newcommand{\pct}{\text{\%}}
+\setlength{\emergencystretch}{2em}

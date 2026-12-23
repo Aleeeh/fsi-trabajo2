@@ -47,7 +47,9 @@ def select(root, models, seeds):
     target = root / "selection.json"
     if target.exists() and json.loads(target.read_text(encoding="utf-8")) != decision:
         raise ValueError("Ya hay otra selección cerrada en esta serie")
-    write_csv(root / "por_semilla.csv", rows)
+    # Las variantes con planificador también registran lr_layer4 y lr_fc.
+    campos = dict.fromkeys(k for row in rows for k in row)
+    write_csv(root / "por_semilla.csv", [{**campos, **row} for row in rows])
     write_csv(root / "resumen.csv", summary)
     target.write_text(json.dumps(decision, indent=2), encoding="utf-8")
     print(winner, checkpoint)

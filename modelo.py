@@ -144,6 +144,8 @@ MODELS = {
     "t_smooth": Config("partial", dropout=0, aug=True, smoothing=0.05),
     "hybrid": Config("hybrid", DEEP.filters, DEEP.dropout),
 }
+MODELS["t6"] = replace(MODELS["t5"], aug=False)
+MODELS["t7"] = replace(MODELS["t5"], smoothing=0.05)
 
 
 class Hybrid(nn.Module):

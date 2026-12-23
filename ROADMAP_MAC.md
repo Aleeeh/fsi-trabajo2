@@ -1,5 +1,7 @@
 # Entrenar en Mac con chip M · FSI
 
+> **Guía histórica.** La [selección global](informe/cierre/README.md) ya está cerrada con T5 de la segunda ronda. Dejad el test reservado. No ejecutéis el paso 8 desde otra copia del proyecto.
+
 Guía para los dos portátiles Apple Silicon. Ejecutad los bloques en **Terminal (zsh)** desde la raíz del repositorio. Cada Mac tendrá su propio entorno, fotos y pesos. Para empezar, seguid los pasos 1–5. El paso 8 corresponde a una sola persona.
 
 ## 1. Acordar cómo repartir el trabajo

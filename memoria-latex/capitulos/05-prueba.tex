@@ -1,0 +1,19 @@
+% Completar los resultados solo tras el cierre de la selección y la evaluación autorizada.
+\capitulo{Protocolo de prueba y conclusiones}
+\tema{Qué queda por medir}
+Tras verificar las 63 ejecuciones y comparar las 19 configuraciones, cerramos la selección. Registramos el modelo, la semilla y la huella SHA-256 de los pesos en \texttt{informe/cierre/seleccion\_global.json}. La prueba se realizará una sola vez en un equipo acordado, ya que el bloqueo es local a cada copia del reparto.
+
+Usaremos T5 con la semilla prefijada 1337, cuyo mejor ajuste se guardó en la época 15. Las imágenes se redimensionarán a $224\times224$ y se normalizarán igual que en validación. La red estará en modo evaluación, sin transformaciones aleatorias ni actualizaciones de pesos.
+
+El informe de prueba recogerá el número de aciertos sobre 365, la exactitud, la precisión, la sensibilidad y el F1 por clase, el F1 macro, la matriz de confusión y ejemplos de errores. Compararemos el resultado con el 96,16\pct{} de validación de ese mismo archivo, además de contextualizarlo con la media y la dispersión de la configuración.
+
+\nota{Prueba interna v2 pendiente. No se ha ejecutado la evaluación ni se han utilizado sus imágenes para producir las figuras de esta memoria.}
+
+\tema{Conclusiones de la fase experimental}
+La CNN propia mejoró 7,49 puntos desde la base hasta E\_aug. La ampliación de la red elevó la capacidad y también el riesgo de sobreajuste. El aumento permitió conservar buena parte de esa capacidad y reducir la distancia observada entre entrenamiento y validación.
+
+El mayor cambio llegó al reutilizar características aprendidas en ImageNet. El ajuste parcial aportó una mejora adicional y reducir la tasa cuando la pérdida se estancó dio el mejor resultado en nuestra comparación. El control T6 confirmó que, incluso con ese planificador, retirar el aumento reducía los aciertos en las tres semillas.
+
+La depuración y la separación por escenas redujeron el riesgo de coincidencias. Persisten dos límites. Las semillas no sustituyen a una muestra independiente y el desarrollo histórico utilizó parte de las fotos de la colección. Para evaluar el uso fuera de este dataset proponemos una colección externa con escenas nuevas, etiquetas revisadas y permisos documentados.
+
+% Tras la prueba, añadir los resultados observados y revisar las conclusiones y el resumen.

@@ -1,0 +1,81 @@
+\capitulo{Primera ronda. Capacidad y regularización}
+En la primera ronda realizamos 27 entrenamientos. Queríamos saber si la CNN profunda retenía su ventaja una vez depurado el reparto y si podíamos reducir el sobreajuste que aparecía en las últimas épocas.
+
+\figura{cnn.pdf}{Figura 2. CNN profunda sin aumento (izquierda) y con aumento (derecha), semilla 1337. La línea vertical señala la primera época con máxima exactitud de validación.}
+
+La base consiguió un 76,16\pct{} de media y E\_do02 un 80,27\pct. La red profunda acertaba el 88,75\pct{} durante el entrenamiento en las épocas elegidas. Su pérdida de validación media pasó de un mínimo de 0,579 a 0,843 al final, mientras la pérdida de entrenamiento seguía descendiendo. Tomamos esta separación como señal de sobreajuste tardío.
+
+\tema{Qué funcionó al regularizar}
+Aplicamos por separado dos valores de \textit{weight decay} en Adam. Con 0,0001 (WD4) obtuvimos un 79,54\pct{} y una desviación de 4,45 puntos. Con 0,001 (WD3) la desviación bajó a 0,27 puntos, pero la exactitud quedó en el 80,00\pct. WD3 falló las mismas 46 imágenes con las tres semillas.
+
+E\_aug obtuvo el 83,65\pct{} y redujo a 34 los errores persistentes. Sus mejores épocas fueron 50, 37 y 47. Un límite fijo de 30 épocas habría interrumpido las tres ejecuciones antes de sus máximos.
+
+\nota{El aumento que habíamos descartado en la exploración histórica ganó 1,92, 3,56 y 4,66 puntos sobre E\_do02. Adoptamos E\_aug como referencia para la segunda ronda.}
+
+\capitulo{Segunda ronda. Qué cambios compensan}
+Repetimos E\_aug y T3b con el código actualizado. Los seis controles reprodujeron sus historiales anteriores. Así comprobamos que la incorporación de variantes no había alterado las referencias. Con ocho alternativas nuevas y los dos controles completamos 30 entrenamientos.
+
+\tema{¿Puede mejorar la CNN propia?}
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+\textbf{Variante} & \textbf{Validación (\%)} & \textbf{Interpretación}\\\midrule
+E\_aug & $83{,}65\pm1{,}61$ & Referencia con aumento.\\
+E\_aug\_wd & $74{,}61\pm3{,}40$ & El decaimiento de 0,001 perjudicó las tres repeticiones.\\
+E\_aug\_bn & $81{,}92\pm3{,}59$ & BatchNorm tras cada convolución osciló entre 78,08 y 85,21\pct.\\
+E\_crop & $82{,}83\pm4{,}12$ & Empató con E\_aug en 1337 y cayó al 78,08\pct{} en 1339.\\
+E\_erase & $83{,}47\pm0{,}32$ & Fue más estable. Sumó dos aciertos menos que E\_aug en tres repeticiones.\\
+\bottomrule
+\end{tabularx}
+
+El borrado elevó la sensibilidad para tulipanes del 72,92 al 76,25\pct. Sería una alternativa razonable si priorizásemos esa clase. Conservamos E\_aug porque el criterio común era la exactitud media. El objetivo exploratorio del 85\pct{} quedó fuera de alcance en promedio.
+
+\tema{Tres hipótesis para el ajuste de ResNet18}
+En T3b la exactitud de entrenamiento rozaba el 99\pct{} y algunos errores tenían confianza extrema. Separamos tres decisiones para interpretar el resultado de cada una.
+
+\textbf{T4.} Bajamos la tasa de \texttt{layer4} de 0,0001 a 0,00003. La pérdida media al final del ajuste pasó de 0,337 a 0,256. La exactitud subió al 95,98\pct.
+
+\textbf{T5.} Conservamos las tasas de partida y las redujimos cuando la pérdida dejó de mejorar. Alcanzó el 96,26\pct{}, la mayor media de la ronda.
+
+\textbf{T\_smooth.} Suavizamos las etiquetas al 5\pct{} solo en el ajuste. En cinco clases, la distribución objetivo asigna 0,96 a la clase correcta y 0,01 a cada alternativa. La exactitud fue del 95,98\pct{} y la pérdida de validación en las épocas seleccionadas bajó a 0,187.
+
+\capitulo{Cómo cambió el aprendizaje con T5}
+El planificador \texttt{ReduceLROnPlateau} observa la pérdida de validación después de cada época de ajuste. Tras tres épocas sin mejora suficiente, divide por dos las dos tasas de aprendizaje, con mínimo de $10^{-6}$. La parada temprana sigue dependiendo de la exactitud. Así separamos la decisión de dar pasos más pequeños de la decisión de guardar los pesos.
+
+\figura{ajuste.pdf}{Figura 3. Segunda fase de ResNet18 con aumento, semilla 1337. A la izquierda, tasas constantes. A la derecha, reducción adaptativa. Las dos ejecuciones parten del mismo extractor.}
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Semilla} & \textbf{1.ª tasa reducida} & \textbf{Mejor época} & \textbf{T3b} & \textbf{T5}\\\midrule
+1337 & 9 & 15 & 349/365 & 351/365\\
+1338 & 6 & 15 & 348/365 & 351/365\\
+1339 & 6 & 13 & 347/365 & 352/365\\\bottomrule
+\end{tabular*}
+
+La pérdida de validación media de la última época descendió de 0,337 a 0,219. En el punto elegido por exactitud, la diferencia fue menor, de 0,227 a 0,213. Distinguir ambos momentos permite explicar por qué unas curvas más estables no se traducen en una ganancia de igual magnitud en aciertos.
+
+\nota{T5 corrigió en términos netos 2, 3 y 5 predicciones por semilla. La media subió 0,91 puntos porcentuales al calcular la diferencia antes de redondear.}
+
+\capitulo{Tercera ronda. Con y sin aumento}
+Hasta aquí sabíamos que T5 mejoraba a T3b. Para averiguar cuánto dependía del aumento entrenamos T6 con el mismo planificador y sin transformaciones aleatorias en ninguna de las dos fases. En T7 mantuvimos el aumento y añadimos suavizado de etiquetas. Estas dos variantes aportaron las seis últimas ejecuciones.
+
+\tema{Comparaciones controladas de las tres rondas}
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+\textbf{Arquitectura y pareja} & \textbf{Sin aumento} & \textbf{Con aumento} & \textbf{Cambio}\\\midrule
+CNN, E\_do02 / E\_aug & 80,27\pct & 83,65\pct & +3,38 pp\\
+Extractor, T1 / T3 & 92,51\pct & 92,97\pct & +0,46 pp\\
+Ajuste, T2 / T3b & 95,16\pct & 95,34\pct & +0,18 pp\\
+Ajuste adaptativo, T6 / T5 & 94,89\pct & 96,26\pct & +1,37 pp\\
+\bottomrule
+\end{tabularx}
+{\small\color{gris}Tabla de validación. Cada celda resume tres semillas sobre las mismas fotografías. Los cambios se expresan en puntos porcentuales (pp).}
+
+La CNN propia fue la que más se benefició. En cambio, entre T2 y T3b hubo solo dos aciertos netos de diferencia al sumar las tres repeticiones. En un remuestreo emparejado de 10.000 muestras de fotos, manteniendo juntas las tres semillas, los percentiles 2,5 y 97,5 del cambio fueron $-1{,}19$ y $+1{,}64$ puntos para esa pareja. Para la CNN fueron $+1{,}37$ y $+5{,}39$. Son intervalos exploratorios condicionados a estos pesos y a esta validación.
+
+\tema{La comparación que faltaba para T5}
+Con T6 acertamos 345, 348 y 346 fotos. Con T5 acertamos 351, 351 y 352. Al activar el aumento ganamos 6, 3 y 6 aciertos. Los fallos acumulados pasaron de 56 a 41, un descenso relativo del 26,8\pct. Las tres repeticiones contienen las mismas 365 fotografías.
+
+\tema{Por qué T7 reprodujo el resultado de T\_smooth}
+Las mejores épocas de T7 fueron 8, 12 y 7. Las primeras tasas reducidas se aplicaron en las épocas 12, 18 y 11. Cuando el planificador empezó a actuar, ya se habían guardado los pesos que acabarían ganando. Comprobamos que los archivos de predicciones de las tres semillas coinciden exactamente con los de T\_smooth.
+
+\nota{Mantenemos el aumento en T5. En esta comparación mejoró la exactitud en las tres semillas y redujo la desviación de 0,42 a 0,16 puntos.}

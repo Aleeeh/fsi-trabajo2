@@ -1,0 +1,62 @@
+\capitulo{Objetivo y diseño de la comparación}
+El objetivo de la práctica es construir en PyTorch un clasificador que reciba una fotografía en color y devuelva una de cinco etiquetas. Nos interesaba distinguir qué mejoras se debían a los datos, cuáles al diseño de la red y cuáles a los pesos aprendidos previamente en ImageNet.
+
+Una fotografía de un tulipán puede mostrar el interior de la flor, un ejemplar de perfil o un campo entero. Si el clasificador asocia el color amarillo con los girasoles, acertará muchas imágenes sin haber aprendido a distinguir bien ambas especies. Por eso estudiamos también los errores por clase y las fotos que fallan con distintas inicializaciones.
+
+\tema{Preguntas que guían los ensayos}
+\begin{tabularx}{\linewidth}{@{}p{.39\linewidth}X@{}}
+\toprule
+\textbf{Pregunta} & \textbf{Comparación prevista}\\\midrule
+¿La CNN inicial tiene capacidad suficiente? & Comparar la base con una red más ancha y profunda, y observar las curvas de ambas.\\
+¿Conviene transformar las fotos? & Activar o desactivar el aumento manteniendo la arquitectura, las semillas y el reparto.\\
+¿Qué aporta la transferencia? & Comparar la CNN propia con un extractor congelado y medir después el efecto de ajustar el último bloque.\\
+¿Cuándo dejar de entrenar? & Guardar el primer máximo de exactitud de validación y observar cómo evoluciona la pérdida.\\
+\bottomrule
+\end{tabularx}
+
+\tema{Cómo organizamos el trabajo}
+El enunciado [3] valora el recorrido experimental y pide justificar cuándo dejamos de ajustar la red. Tomamos el 70\pct{} como orientación inicial. La CNN base ya superaba esa referencia, pero todavía confundía flores visualmente próximas. Por eso comparamos cada cambio contra una referencia explícita y registramos también los resultados desfavorables.
+
+Primero exploramos arquitecturas y detectamos problemas en el reparto. Después fijamos una versión depurada de los datos y organizamos tres rondas. La primera estableció referencias, la segunda probó correcciones y la tercera aisló dos decisiones de la mejor configuración.
+
+Las tres rondas suman 63 entrenamientos completos. Son 19 configuraciones distintas porque repetimos dos controles. El anexo A recoge los resultados individuales y permite seguir el razonamiento más allá del mejor porcentaje.
+
+\nota{Adoptamos la exactitud media de validación como criterio principal antes de comparar los modelos. El F1 macro, la pérdida y los tiempos ayudan a interpretar la elección.}
+
+\capitulo{Dataset y control de imágenes repetidas}
+Elegimos TensorFlow Flowers [1] porque ofrece cinco clases diferenciadas, fotografías en condiciones variadas y créditos para cada imagen. La descarga original contiene 3.670 archivos. Conservamos las etiquetas de sus carpetas para que PyTorch use el mismo orden en todas las ejecuciones.
+
+\tema{Por qué repetimos el reparto}
+En las primeras pruebas encontramos dos distribuciones de 3.670 y 3.668 imágenes. Solo coincidían 42 de las 367 rutas de prueba. En el reparto de GPU localizamos al menos cuatro escenas compartidas entre entrenamiento y prueba y dos entre entrenamiento y validación. Un cambio de encuadre puede ocultar la coincidencia a un detector de copias exactas.
+
+Comparamos primero los píxeles RGB mediante SHA-256. Después buscamos parejas visualmente parecidas por correlación normalizada entre miniaturas de luminancia de $32\times32$ con umbral 0,955. Revisamos los candidatos y agrupamos las escenas relacionadas antes de repartir. Excluimos 16 copias redundantes y dos imágenes con etiquetas contradictorias.
+
+\tema{Distribución definitiva del reparto v2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Clase} & \textbf{Entrenamiento} & \textbf{Validación} & \textbf{Prueba} & \textbf{Total}\\\midrule
+Margarita & 505 & 63 & 63 & 631\\
+Diente de león & 714 & 90 & 89 & 893\\
+Rosa & 510 & 63 & 64 & 637\\
+Girasol & 557 & 69 & 70 & 696\\
+Tulipán & 636 & 80 & 79 & 795\\\midrule
+\textbf{Total} & \textbf{2.922} & \textbf{365} & \textbf{365} & \textbf{3.652}\\
+\bottomrule
+\end{tabular*}
+
+El reparto es aproximadamente 80/10/10. El manifiesto registra para cada imagen la clase, la huella, el grupo visual y el destino. No hay huellas ni grupos identificados compartidos entre particiones. La detección puede pasar por alto cambios fuertes de perspectiva o recortes.
+
+\nota{Reiniciamos los entrenamientos al cambiar el reparto. Parte de las imágenes ya había intervenido en el desarrollo histórico. La prueba v2 es interna y no equivale a una colección externa inédita.}
+
+\capitulo{Preprocesamiento y aumento de datos}
+La CNN propia recibe tres canales RGB a $150\times150$ píxeles con intensidades entre 0 y 1. ResNet18 trabaja a $224\times224$. Normalizamos cada canal de acuerdo con los pesos de ImageNet, con medias $(0{,}485; 0{,}456; 0{,}406)$ y desviaciones $(0{,}229; 0{,}224; 0{,}225)$. El redimensionamiento directo puede alterar las proporciones de las fotografías no cuadradas.
+
+\tema{Qué cambiamos al activar el aumento}
+Durante el entrenamiento aplicamos un volteo horizontal con probabilidad 0,5, una rotación de hasta $15^\circ$, un factor de escala entre 0,9 y 1,1 y variaciones del brillo y el contraste de hasta el 10\pct. Generamos una vista nueva al cargar la imagen. Se conserva la etiqueta y el archivo original permanece intacto.
+
+\figura{aumento.pdf}{Figura 1. Dos imágenes de entrenamiento procesadas con las transformaciones del proyecto. Se escogieron vistas con borrado visible para ilustrar el efecto.}
+
+\tema{Dos variantes adicionales}
+En E\_crop sustituimos el redimensionamiento inicial por un recorte aleatorio que intenta conservar entre el 80 y el 100\pct{} del área. En E\_erase ocultamos entre el 2 y el 12\pct{} del área con probabilidad 0,25. La primera variante cambia el encuadre y la segunda simula una obstrucción.
+
+Una transformación puede resultar perjudicial si elimina la única flor visible. Para medir ese riesgo comparamos cada variante por separado con E\_aug. En validación solo usamos transformaciones deterministas. Todas las versiones de un original pertenecen a la misma partición.

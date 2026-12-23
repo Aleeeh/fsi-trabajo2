@@ -1,0 +1,30 @@
+\thispagestyle{empty}
+{\color{verde}\bfseries\large \centro\par}
+{\large\asignatura\par}
+\vspace{19mm}
+{\color{verde}\bfseries PRÁCTICA 2 \quad / \quad PYTORCH \quad / \quad \curso\par}
+\vspace{3mm}
+{\fontsize{34}{38}\selectfont\bfseries\color{tinta} Clasificación de flores\\con redes convolucionales\par}
+\vspace{4mm}
+{\Large\color{gris}Diseño de una CNN propia y ajuste de ResNet18\par}
+\vspace{11mm}
+\includegraphics[width=\linewidth]{figuras/flores.pdf}
+\vspace{8mm}
+{\color{verde}\hrule height 1.5pt}
+\vspace{4mm}
+{\large\color{tinta}¿Cuánto aporta el aumento de datos cuando entrenamos desde cero y cuando partimos de una red preentrenada?\par}
+\vfill
+{\small\bfseries\color{verde} AUTORÍA\par}
+{\large\autores\par}
+\vspace{6mm}
+{\color{gris}\estado\par}
+\clearpage
+\begingroup\setlength{\parskip}{1pt}
+\tableofcontents
+\endgroup
+\tema{Resumen}
+Entrenamos una CNN para distinguir cinco clases de flores y comparamos sus predicciones con las de ResNet18. Partimos de una exactitud de validación del 76,16\pct. Tras ampliar la CNN y aumentar las imágenes de entrenamiento, alcanzamos el 83,65\pct. El mejor resultado medio correspondió a T5, una ResNet18 con ajuste parcial y reducción adaptativa de la tasa de aprendizaje (96,26\pct).
+
+Repetimos cada configuración con tres semillas. Al retirar el aumento de T5 perdimos 6, 3 y 6 aciertos, respectivamente, sobre las mismas 365 fotografías de validación. Esta comparación nos llevó a mantenerlo en la propuesta final.
+
+\nota{Todas las cifras de rendimiento de esta versión proceden de validación. Las 365 fotos reservadas para la prueba interna v2 siguen sin evaluarse.}

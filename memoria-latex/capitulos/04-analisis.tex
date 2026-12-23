@@ -1,0 +1,39 @@
+\capitulo{Qué flores confunden las redes}
+La exactitud global oculta diferencias entre clases. Para cada clase calculamos la precisión $P=VP/(VP+FP)$, la sensibilidad $R=VP/(VP+FN)$ y su media armónica $F_1=2PR/(P+R)$. Aquí $VP$, $FP$ y $FN$ representan verdaderos positivos, falsos positivos y falsos negativos. El F1 macro promedia los cinco valores de F1 con igual peso, aunque haya más dientes de león que rosas.
+
+\figura{matrices.pdf}{Figura 4. Validación agregada de las tres semillas. Cada fila es la clase real y cada columna la predicción. Los números son recuentos y el color indica proporción dentro de la fila.}
+
+La CNN E\_aug clasificó como rosas 31 de las 240 presentaciones de tulipanes. Con T5 esta confusión bajó a ocho. La sensibilidad para tulipanes pasó de $175/240=72{,}92\pct$ a $221/240=92{,}08\pct$. Aun así, los tulipanes aportaron 19 de los 41 fallos acumulados de T5.
+
+\figura[0.90]{errores.pdf}{Figura 5. Tres imágenes de validación que T5 falló con las tres semillas. Los títulos indican la etiqueta del conjunto y la predicción de la semilla 1337.}
+
+En la primera imagen las flores ocupan poco espacio junto a la casa. En las otras dos predominan flores amarillas vistas desde ángulos muy distintos. Son posibles motivos de confusión. No podemos inferir de las imágenes por sí solas qué rasgo utilizó la red. Conservamos todos los casos difíciles.
+
+\capitulo{Comparación final de validación}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Configuración} & \textbf{Exactitud} & \textbf{F1 macro} & \textbf{Pérdida} & \textbf{Tiempo}\\\midrule
+CNN base & 76,16\pct & 75,82\pct & 0,726 & 154 s\\
+E\_aug & 83,65\pct & 83,46\pct & 0,494 & 212 s\\
+T1, extractor & 92,51\pct & 92,46\pct & 0,287 & 123 s\\
+T2, ajuste & 95,16\pct & 95,11\pct & 0,234 & 227 s\\
+T3b, ajuste con aumento & 95,34\pct & 95,26\pct & 0,227 & 366 s\\
+T4, tasa menor & 95,98\pct & 95,94\pct & 0,203 & 450 s\\
+\textbf{T5, tasa adaptativa} & \textbf{96,26\pct} & \textbf{96,21\pct} & 0,213 & 438 s\\
+T6, sin aumento & 94,89\pct & 94,84\pct & 0,228 & 235 s\\
+T7, suavizado & 95,98\pct & 95,92\pct & \textbf{0,187} & 386 s\\
+\bottomrule
+\end{tabular*}
+
+{\small\color{gris}Medias de tres semillas. Usamos la primera ronda para las referencias repetidas. El tiempo incluye entrenamiento y validación de todas las fases de cada ejecución, no la inferencia de una fotografía.}
+
+\tema{Qué aporta partir de ImageNet}
+Con el extractor T1 ganamos 16,35 puntos sobre la CNN base y 8,86 sobre la CNN mejorada. Descongelar el último bloque añadió 2,65 puntos sin aumento y 2,37 con aumento. T5 superó a la base en 20,10 puntos. Si el coste de entrenamiento fuese prioritario, T1 ofreció un 92,51\pct{} en unos dos minutos.
+
+\tema{Exactitud y confianza llevan a decisiones distintas}
+T5 alcanzó una confianza de al menos el 90\pct{} en 1.030 de 1.095 predicciones, con 22 fallos entre ellas. T7 superó ese umbral en 756 ocasiones y falló dos. T7 resulta interesante si se puede derivar un caso dudoso a revisión humana, aunque el sistema tendría que revisar más imágenes. Para afirmar que está mejor calibrado habría que estudiar todo el rango de probabilidades.
+
+\tema{Por qué detenemos la exploración}
+T5 sumó tres aciertos más que T4 y T7. Las diferencias son pequeñas y hemos consultado repetidamente la misma validación. Cada variante adicional aumenta el riesgo de adaptar las decisiones a esas 365 fotos. El criterio acordado favorece a T5. La evidencia disponible no demuestra que sea óptimo para cualquier conjunto de flores.
+
+\nota{Seleccionamos T5 para la evaluación interna. El 96,26\pct{} es la media de validación. El archivo elegido obtuvo 351/365 en validación.}

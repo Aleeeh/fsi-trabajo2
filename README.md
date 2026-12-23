@@ -6,7 +6,11 @@
 
 **[Resultados v2 y análisis antes del test](informe/v2/README.md)** · [27 curvas](informe/v2/curvas.md) · [Pesos por semilla](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/entrenamiento-v2-27)
 
-Tras la [segunda ronda](informe/ronda2/README.md), en validación destacan E_aug (83,65 %) y T5 (96,26 %), medias de tres semillas. La selección sigue abierta. El test v2 queda reservado para una única evaluación del equipo.
+**Selección cerrada · T5, semilla 1337, época de ajuste 15.** La media de validación de T5 fue del 96,26 %. El archivo elegido acertó 351/365 (96,16 %). El test v2 sigue reservado. Consultad el [registro del cierre](informe/cierre/README.md) antes de usar las guías históricas.
+
+[Memoria PDF](memoria-latex/main.pdf) · [Proyecto para Overleaf](Memoria-FSI-LaTeX.zip) · [Cuaderno de defensa](Defensa.ipynb) · [19 configuraciones](informe/comparacion.csv)
+
+[Segunda ronda](informe/ronda2/README.md) · [Tercera ronda](informe/ronda3/README.md) · [Pesos de la tercera ronda](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/ronda3-6) · [SHA-256](informe/ronda3/SHA256SUMS)
 
 Práctica de FSI en PyTorch. Elegid la guía de vuestro equipo antes de preparar los datos.
 

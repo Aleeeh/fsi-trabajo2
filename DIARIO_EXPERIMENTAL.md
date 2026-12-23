@@ -1,6 +1,6 @@
 # Diario experimental · Clasificación de flores
 
-Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría](auditoria/dataset.json), el [protocolo](ROADMAP.md) y el [análisis de validación](informe/v2/README.md). Las entradas siguen el orden de las decisiones. Los resultados v2 corresponden al commit `e0cc301`. Seguimos sin cerrar la selección ni abrir el test v2.
+Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría](auditoria/dataset.json), el [protocolo](ROADMAP.md) y el [análisis de validación](informe/v2/README.md). Las entradas siguen el orden de las decisiones. La primera ronda corresponde al commit `e0cc301`. El apartado 12 registra el [cierre de T5](informe/cierre/README.md). El test sigue reservado.
 
 ## 1. Del primer prototipo a la CNN de cuatro bloques · 14–19 de diciembre de 2026
 
@@ -111,3 +111,38 @@ Se completaron 30 entrenamientos (24 variantes y seis controles) con 8.836,62 se
 **Confianza.** T_smooth cometió 2 errores entre 756 predicciones con confianza de al menos el 90 %, frente a 22 de 1.030 en T5 y 24 de 1.007 en T3b. También emitió menos predicciones por encima del umbral. Esta observación por sí sola no acredita una calibración mejor. La pérdida de entrenamiento suavizada no es directamente comparable con la convencional.
 
 **Decisión.** T5 queda como candidato por el criterio previo. Solo aventaja a T4 y T_smooth en tres aciertos agregados sobre las mismas 365 fotos repetidas. La validación se ha utilizado para comparar muchas variantes. No se ha cerrado la selección ni se ha evaluado el test. No se modifican los pesos ni se escoge la mejor semilla a posteriori.
+
+## 10. Tercera ronda · Plan previo
+
+La segunda ronda queda archivada en el commit 338f6c8 con [pesos por semilla](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/ronda2-30). Se toma T5 como referencia fija (96,26 %). Dos comparaciones emparejadas, tres semillas cada una, sin cambiar el reparto v2, la regla de selección, las tasas iniciales, la paciencia, el lote ni los límites de épocas. No se cierra la selección ni se abre el test.
+
+- T6 elimina el aumento aleatorio tanto en el extractor como en el ajuste de T5. Permite aislar el efecto del aumento en la mejor receta de la segunda ronda. Se esperan historiales de extractor iguales a los de T2.
+- T7 conserva el aumento y combina el planificador de T5 con suavizado de etiquetas de 0,05 solo al ajustar layer4 y la cabeza. Se comprobará si disminuyen los errores de confianza alta sin perder exactitud. La validación sigue usando entropía cruzada sin suavizar.
+
+Se compararán exactitud media, desviación, F1 macro, pérdida, errores con confianza ≥ 90 % y cobertura de ese umbral. Comando con el entorno GPU activo: `python train.py --data-dir outputs/datos-v2 --output-dir outputs/ronda3 --models t6 t7 --seeds 1337 1338 1339`.
+
+**Seguimiento.** Con 1337, T6 acertó 345/365 (época 4) y T7 acertó 349/365 (época 8), frente a 351 de T5. Con 1338, T6 llegó a 348/365 (época 6). Mantenemos el plan sin cambios hasta disponer de las tres semillas.
+
+## 11. Balance de la tercera ronda · Solo validación
+
+Se completaron los seis entrenamientos en 1.865,48 segundos acumulados de entrenamiento y validación (31 min 5 s). Se comprobaron los hashes de los pesos y se reprodujo la exactitud de cada máximo al recargarlos. Los extractores coincidieron época a época con T2 (T6) y T5 (T7). Los tres ZIP de la segunda ronda quedaron publicados y se comprobaron sus SHA-256 en GitHub.
+
+| Modelo | Aciertos 1337 / 1338 / 1339 | Validación (%) | F1 macro (%) | Pérdida media |
+|---|---|---:|---:|---:|
+| T5 · referencia de ronda 2 | 351 / 351 / 352 | 96,26 ± 0,16 | 96,21 | 0,213 |
+| T6 · sin aumento | 345 / 348 / 346 | 94,89 ± 0,42 | 94,84 | 0,228 |
+| T7 · con suavizado | 349 / 352 / 350 | 95,98 ± 0,42 | 95,92 | 0,187 |
+
+**Aumento de datos.** Frente a T6, T5 gana 6, 3 y 6 aciertos, o 1,37 puntos de media. Las 1.095 predicciones por modelo repiten las mismas 365 imágenes. La mejora se observa en las tres semillas para esta configuración y reparto. Se conserva el aumento.
+
+**Suavizado y planificador.** T7 redujo las tasas por primera vez en las épocas 12, 18 y 11. Sus máximos de exactitud llegaron antes, en 8, 12 y 7. Los tres archivos de predicciones son idénticos a los de T_smooth de la segunda ronda. El planificador no influyó en los pesos elegidos de T7. T7 tiene menor pérdida y 2 errores entre 756 predicciones con confianza ≥ 90 %, frente a 22 de 1.030 en T5. La cobertura también disminuyó. T6 registró 32 de 1.019.
+
+**Decisión provisional.** Mantener T5 por la regla de exactitud media. Su ventaja sobre T7 es de tres aciertos acumulados. Tras 63 entrenamientos completos y 19 configuraciones, conviene parar la exploración sobre esta validación. La selección sigue abierta y el test v2 sigue reservado. [Curvas y métricas](informe/ronda3/README.md) · [Detalle por semilla](informe/ronda3/metricas.csv). Regenerar con `python resumen_ronda3.py` desde la raíz con los artefactos locales.
+
+## 12. Cierre antes del test
+
+Verificamos la huella de los 63 pesos finales y la correspondencia entre historiales, máximos e informes de validación. Comparamos las 19 configuraciones sin duplicar los controles y respetamos las versiones del código de cada ronda. Se corrigió la escritura de columnas opcionales de tasas en el resumen por semilla, sin alterar los pesos ni las métricas.
+
+La [decisión global](informe/cierre/seleccion_global.json) fija T5 de la segunda ronda. Se conserva la semilla 1337 prefijada y la época de ajuste 15, con 351 aciertos de 365 en validación. La media del 96,26 % incluye también las otras dos semillas. Se descarta elegir la semilla 1339 por sus 352 aciertos, ya que supondría cambiar el criterio después de ver las cifras.
+
+La [memoria](memoria-latex/main.pdf) y el [cuaderno](Defensa.ipynb) se han preparado con información de validación. La prueba interna sigue pendiente. Se ha añadido una comprobación de la huella elegida para impedir que el ganador de otra ronda consuma por error la prueba del reparto v2.

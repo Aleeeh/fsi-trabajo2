@@ -38,6 +38,13 @@ def evaluate(root, data, final=False, checkpoint=None):
     if final:
         check_open(data)
     path = checkpoint or selected(root)
+    if final:
+        registro = Path(__file__).resolve().parent / "informe/cierre/seleccion_global.json"
+        if registro.exists():
+            cierre = json.loads(registro.read_text(encoding="utf-8"))
+            reparto = json.loads((data / "dataset.json").read_text(encoding="utf-8"))
+            if reparto["manifest"] == cierre["manifest"] and sha256(path) != cierre["sha256"]:
+                raise ValueError("Este reparto tiene otra selección global. Consulta informe/cierre.")
     net, tf, meta = restore(path)
     if final and meta["smoke"]:
         raise ValueError("La prueba rápida no sirve como modelo final")

@@ -1,0 +1,80 @@
+\capitulo{Diseño de la CNN propia}
+La primera versión en Keras nos sirvió para explorar la tarea. En PyTorch implementamos un bucle común de entrenamiento y una función que construye la red a partir del número de filtros y el dropout. Esto permite variar la arquitectura conservando la forma de evaluar.
+
+\tema{De los píxeles a cinco puntuaciones}
+Cada bloque realiza una convolución de $3\times3$ sin relleno, una activación ReLU y una reducción por máximos de $2\times2$. La convolución aprende patrones locales con pesos compartidos. ReLU introduce no linealidad y el \textit{pooling} reduce la dimensión espacial. La siguiente tabla muestra canales, alto y ancho tras cada bloque.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+\textbf{Etapa} & \textbf{Base} & \textbf{E\_do02 y E\_aug}\\\midrule
+Entrada & $3\times150\times150$ & $3\times150\times150$\\
+Bloque 1 & $32\times74\times74$ & $64\times74\times74$\\
+Bloque 2 & $64\times36\times36$ & $128\times36\times36$\\
+Bloque 3 & $128\times17\times17$ & $256\times17\times17$\\
+Bloque 4 & --- & $256\times7\times7$\\
+Promedio global & 128 características & 256 características\\
+Dropout & 0,40 & 0,20\\
+Capa lineal & $128\rightarrow5$ & $256\rightarrow5$\\\midrule
+Parámetros entrenables & 93.893 & 962.181\\
+\bottomrule
+\end{tabular*}
+
+Al promediar cada mapa de activación obtenemos una característica por canal. En la CNN profunda esto reduce la entrada del clasificador de 12.544 valores a 256. El dropout anula de forma aleatoria parte de las activaciones durante el entrenamiento. La última capa devuelve cinco puntuaciones sin normalizar, denominadas \textit{logits}.
+
+\tema{Por qué ampliamos la red}
+En la exploración histórica, entrenamiento y validación se situaban cerca del 74 y el 72\pct. Nos preguntamos si faltaba capacidad. Con una semilla, duplicar los filtros elevó la validación del 75,00 al 78,53\pct. Añadir el cuarto bloque la llevó al 81,52\pct{} y reducir el dropout al 83,97\pct. Estos ensayos orientaron el diseño.
+
+\nota{El reparto posterior cambió. Usamos los ensayos históricos para formular hipótesis y volvimos a medirlas con tres semillas en v2.}
+
+\capitulo{Entrenamiento y criterio de selección}
+\tema{Qué optimiza la red}
+Para la clase correcta $y$ y las cinco puntuaciones $z_k$, la entropía cruzada de una imagen es
+\[
+  \mathcal L(z,y)=-\log\frac{\exp(z_y)}{\sum_{k=1}^{5}\exp(z_k)}=-\log p_y.
+\]
+Pasamos los logits a \texttt{CrossEntropyLoss}. Si el modelo asigna a la clase correcta una probabilidad de 0,9, la pérdida es 0,105. Si le asigna 0,1, sube a 2,303. Dos redes con el mismo número de aciertos pueden tener pérdidas muy distintas si una se equivoca con mucha seguridad.
+
+\tema{Protocolo común}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
+\toprule
+\textbf{Decisión} & \textbf{Aplicación}\\\midrule
+Inicialización & Semillas 1337, 1338 y 1339. La CNN parte de pesos aleatorios y ResNet18 de ImageNet.\\
+Optimización & Adam, lotes de 32, tasa inicial 0,001 para la CNN y el clasificador. Dos trabajadores de carga.\\
+Presupuesto & Hasta 100 épocas en CNN e híbrido y hasta 30 por fase de ResNet18.\\
+Parada temprana & Se guarda el primer máximo de exactitud de validación. Se para tras diez épocas sin superarlo.\\
+Entorno & RTX 4070, PyTorch 2.6.0 y torchvision 0.21.0 con CUDA 12.4. Algoritmos deterministas activados.\\
+\bottomrule
+\end{tabularx}
+
+En cada lote calculamos la pérdida, limpiamos los gradientes, aplicamos retropropagación y actualizamos los pesos. Durante la validación usamos el modo de evaluación y desactivamos los gradientes. El entrenamiento mide la red mientras cambia y puede incluir dropout y aumento. Esto explica por qué a veces su exactitud queda por debajo de la de validación.
+
+\tema{Cómo comparamos las configuraciones}
+Ordenamos las configuraciones por la media de sus tres máximos de validación. En empate preferimos menor desviación muestral y después orden alfabético. La desviación refleja sensibilidad a la inicialización, con las mismas imágenes en las tres repeticiones.
+
+Para la futura prueba se prefijó la primera semilla, 1337. Así evitamos escoger retrospectivamente el archivo con más aciertos. La media de los tres ensayos sirve para comparar recetas, mientras que la prueba de un único modelo medirá ese archivo.
+
+\capitulo{Transferencia de aprendizaje}
+ResNet18 utiliza conexiones residuales [2]. Un bloque aprende una transformación que se suma a la señal de entrada, con una proyección cuando cambian las dimensiones. Partimos de pesos de ImageNet para aprovechar filtros aprendidos en una colección de imágenes más amplia.
+
+\tema{Primera fase. Entrenar el clasificador}
+Sustituimos la capa de 1.000 salidas por una capa lineal de 512 entradas y cinco salidas. En T1 y T3 solo entrenamos los $512\times5+5=2.565$ parámetros nuevos. T1 utiliza el preprocesamiento determinista y T3 incorpora el aumento descrito en la figura 1.
+
+\tema{Segunda fase. Ajustar el último bloque}
+En T2 y T3b repetimos la primera fase y restauramos su mejor época para esa misma semilla. Descongelamos \texttt{layer4} y conservamos la cabeza entrenable. Aplicamos una tasa de 0,0001 en el bloque y 0,001 en el clasificador. Mantuvimos BatchNorm en modo evaluación con sus parámetros congelados para conservar las estadísticas aprendidas.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Modelo o fase} & \textbf{Totales} & \textbf{Entrenables} & \textbf{Proporción}\\\midrule
+CNN base & 93.893 & 93.893 & 100\pct\\
+CNN E\_aug & 962.181 & 962.181 & 100\pct\\
+ResNet18, extractor & 11.179.077 & 2.565 & 0,023\pct\\
+ResNet18, ajuste & 11.179.077 & 8.391.173 & 75,06\pct\\
+\bottomrule
+\end{tabular*}
+
+\tema{¿Se complementan las dos redes?}
+La variante híbrida utiliza una vista común de la fotografía. La rama congelada de ResNet18 produce 512 características y la CNN entrenable recibe una versión de $150\times150$ y aporta otras 256. Concatenamos las 768 características, aplicamos dropout y entrenamos un clasificador lineal.
+
+La híbrida alcanzó el 92,33\pct{} frente al 92,51\pct{} de T1. Con estos datos, la rama adicional no compensó su complejidad. La comparación es exploratoria porque también cambia la forma de combinar y procesar las entradas.
+
+\nota{Al comparar la CNN propia con ResNet18 cambian arquitectura, resolución y preentrenamiento. Para aislar el ajuste de pesos comparamos T1 con T2 y T3 con T3b.}

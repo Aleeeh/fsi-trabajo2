@@ -1,0 +1,19 @@
+{
+  "serie": "ronda2",
+  "modelo": "t5",
+  "semilla": 1337,
+  "configuraciones": 19,
+  "validacion": {
+    "modelo": "t5",
+    "serie": "ronda2",
+    "s1337": 0.9616438356164384,
+    "s1338": 0.9616438356164384,
+    "s1339": 0.9643835616438357,
+    "media": 0.9625570776255709,
+    "desviacion": 0.0015817815594236257,
+    "f1_macro": 0.9620599314441464
+  },
+  "checkpoint": "t5_s1337/model.pth",
+  "sha256": "3da56e170302885f0519aee6ebc264fb8a16518b0ad505f1038a33e1962f1f88",
+  "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4"
+}
