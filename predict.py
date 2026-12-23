@@ -10,12 +10,18 @@ from exp_comun import SERIES, selected
 
 
 @torch.inference_mode()
-def predict(image, path):
-    model, tf, meta = restore(path)
-    with Image.open(image) as im:
-        tensor = tf(im.convert("RGB")).unsqueeze(0)
+def predict_image(im, loaded):
+    """Reutiliza el modelo ya cargado en sesiones con varias imágenes."""
+    model, tf, meta = loaded
+    tensor = tf(im.convert("RGB")).unsqueeze(0)
     probabilities = model(tensor.to(device)).softmax(dim=1)[0].tolist()
     return sorted(zip(meta["classes"], probabilities), key=lambda x: -x[1])
+
+
+def predict(image, path):
+    loaded = restore(path)
+    with Image.open(image) as im:
+        return predict_image(im, loaded)
 
 
 if __name__ == "__main__":

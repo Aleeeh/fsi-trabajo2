@@ -1,0 +1,7 @@
+# macOS Intel · CPython 3.11
+torch==2.2.2
+torchvision==0.17.2
+numpy==1.26.4
+Pillow>=11,<13
+matplotlib>=3.8,<3.11
+scikit-learn>=1.4,<1.8

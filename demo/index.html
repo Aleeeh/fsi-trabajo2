@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flora · Clasificador de flores</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<path id="petal" d="M0 0C-14-17-1-24 0-22C7-21 8-11 0 0" fill="currentColor"/>
+<symbol id="flower" viewBox="-24 -24 48 48"><use href="#petal"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/><circle r="5" fill="#efb541"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-6 6 6-6 6 6M4 15v5h16v-5"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<div class="brand"><svg><use href="#flower"/></svg>Flora</div>
+<button id="about"><svg class="icon"><use href="#info"/></svg>Sobre el modelo</button>
+</div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Clasificador de flores</h1>
+<p>Elige una foto, arrástrala aquí o pégala con <kbd>Ctrl</kbd> + <kbd>V</kbd>.</p></div>
+<input hidden id="file" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="upload" id="open"><svg class="icon"><use href="#upload"/></svg>Cargar foto</button></div>
+<div role="alert" id="error" hidden></div>
+<section class="workspace">
+<div class="left">
+<div id="preview">
+<button id="empty" hidden><svg class="icon"><use href="#upload"/></svg>Seleccionar una foto<small>JPG, PNG o WebP · Hasta 15 MB</small></button>
+<img id="photo" alt="Vista previa de la fotografía" hidden>
+<span id="tag" hidden></span><button id="clear" hidden title="Quitar foto" aria-label="Quitar foto"><svg class="icon"><use href="#close"/></svg></button>
+</div>
+<div class="examples"><h2>Ejemplos de entrenamiento</h2><div id="examples"></div></div>
+</div>
+<article aria-live="polite" aria-atomic="true">
+<div class="label">Predicción principal</div>
+<div class="result"><h2 id="winner">Analizando…</h2><strong id="score"></strong></div>
+<div class="sep"></div>
+<h2>Probabilidades por clase</h2><div id="rows"></div>
+<p class="hint"><svg class="icon"><use href="#info"/></svg>El modelo siempre reparte el 100 % entre estas cinco clases, aunque la foto muestre otra especie.</p>
+</article></section>
+<footer><span><b></b> Procesamiento local · Las fotos no se guardan</span><span>FSI &nbsp; / &nbsp; ResNet18 · T5</span></footer>
+</main>
+<div id="drop" hidden>Suelta aquí la foto</div>
+<dialog id="modal"><form method="dialog"><button aria-label="Cerrar"><svg class="icon"><use href="#close"/></svg></button></form>
+<div class="label">FSI · Práctica 2</div><h2>Sobre el modelo</h2>
+<p>Flora utiliza ResNet18 con ajuste parcial, aumento de datos y reducción adaptativa de la tasa de aprendizaje. La foto se orienta, se convierte a RGB y se redimensiona a 224 × 224 píxeles antes de normalizarla.</p>
+<p>La configuración T5 obtuvo un <strong>96,26 % de exactitud media en validación</strong>. El modelo de esta demo (semilla 1337, época 15) acertó 351 de 365 fotos de validación. La prueba final sigue reservada.</p>
+<p>Los porcentajes se calculan con softmax. Expresan la preferencia del modelo entre las cinco clases. Una cifra alta no garantiza que la identificación sea correcta.</p>
+<h3>Cómo probarlo</h3><p>Usa una foto externa en JPG, PNG o WebP, de hasta 15 MB y 32 megapíxeles. Puedes pegarla con Ctrl+V o ⌘+V. Los ejemplos proceden del entrenamiento y solo ilustran el funcionamiento.</p>
+<h3>Créditos</h3>
+<p>Carlos Ortiz Viera y Alejandro Bolaños Briganty · ULPGC</p>
+<p>Imágenes de TensorFlow Flowers · <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>. En orden de aparición: <a href="https://www.flickr.com/photos/64738468@N00/100080576/">mario</a>, <a href="https://www.flickr.com/photos/vlastimil_koutecky/10043234166/">Vlastimil Koutecký</a>, <a href="https://www.flickr.com/photos/104286287@N06/10090824183/">Von Fumetti</a>, <a href="https://www.flickr.com/photos/emerson12/1022552002/">emerson12</a> y <a href="https://www.flickr.com/photos/octoberdog/100930342/">Jackie Curry</a>.</p></dialog>
+</body></html>

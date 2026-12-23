@@ -1,5 +1,7 @@
 # Clasificación de flores con CNN y ResNet18
 
+[Flora · Demostración interactiva](DEMO.md). En Mac, [descarga Flora-Mac.zip con T5 incluido](https://github.com/Aleeeh/fsi-trabajo2/releases/download/flora-v1/Flora-Mac.zip), descomprime el ZIP y abre **Abrir Flora.command**. En Windows, abre **Abrir Flora.cmd** desde el proyecto con los pesos instalados.
+
 [Diario experimental · decisiones, motivos y pruebas pendientes](DIARIO_EXPERIMENTAL.md)
 
 [Pesos de la segunda ronda](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/ronda2-30) · [SHA-256](informe/ronda2/SHA256SUMS). Cada ZIP contiene diez modelos y cuatro extractores de una semilla. Extraer en la raíz de una copia limpia del proyecto. Los pesos se guardan bajo `outputs/ronda2/`. Las imágenes del informe usan los [créditos de TensorFlow Flowers](informe/v2/flowers_LICENSE.txt).
