@@ -1,6 +1,6 @@
 # Estado de la práctica
 
-La guía vigente es [ROADMAP.md](ROADMAP.md). La memoria y las figuras de informe/ anteriores a esta rama se conservan como histórico.
+La guía vigente es el [cierre global](informe/cierre/README.md). La memoria y las figuras de informe/ anteriores a esta rama se conservan como histórico.
 
 ## Implementado
 
@@ -17,5 +17,7 @@ La guía vigente es [ROADMAP.md](ROADMAP.md). La memoria y las figuras de inform
 - [x] Completar la [segunda ronda](informe/ronda2/README.md) y la [tercera](informe/ronda3/README.md).
 - [x] Cerrar la [selección de T5](informe/cierre/README.md), semilla 1337, época 15.
 - [x] Preparar la [memoria en LaTeX](memoria-latex/main.tex), el [PDF](memoria-latex/main.pdf) y el [cuaderno](Defensa.ipynb).
-- [ ] Cuando se autorice, evaluar solo T5 en un único equipo, revisar errores y completar el capítulo 13, el resumen y las conclusiones.
+- [x] Unificar la selección, ensayar en validación y documentar los intervalos, la inferencia CPU/GPU y el alcance histórico.
+- [ ] Confirmar el arranque en macOS, ensayar con fotos propias y acordar responsable y equipo entre ambos autores.
+- [ ] Cuando se autorice, evaluar solo T5 en un único equipo, revisar errores y completar el capítulo 15, el resumen y las conclusiones.
 - [ ] Revisar con el compañero y decidir cómo integrar esta rama con el PR original.

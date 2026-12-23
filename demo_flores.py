@@ -13,6 +13,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 import torch
 
 from modelo import restore
+from exp_comun import global_checkpoint
 from predict import predict_image
 
 ROOT = Path(__file__).resolve().parent
@@ -28,12 +29,8 @@ for clase in CLASES:
 
 
 def cargar():
-    decision = json.loads((ROOT / "informe/cierre/seleccion_global.json").read_text())
-    path = ROOT / "outputs" / decision["serie"] / decision["checkpoint"]
-    if not path.is_file():
-        raise FileNotFoundError(f"Faltan los pesos T5. Consulta DEMO.md. Ruta esperada: {path}")
-    if hashlib.sha256(path.read_bytes()).hexdigest() != decision["sha256"]:
-        raise ValueError("Los pesos no corresponden al cierre de la práctica.")
+    decision = json.loads((ROOT / "informe/cierre/seleccion_global.json").read_text(encoding="utf-8"))
+    path = global_checkpoint(ROOT)
     manifest = ROOT / "auditoria/manifest.csv"
     # En Windows Git puede cambiar los finales de línea de la copia del manifiesto.
     with manifest.open(encoding="utf-8-sig") as file:

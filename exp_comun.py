@@ -5,9 +5,23 @@ from pathlib import Path
 from prepare_data import sha256
 
 SERIES = Path("outputs/entrenamiento-v2")
+ROOT = Path(__file__).resolve().parent
+
+
+def global_checkpoint(root=ROOT):
+    """Usa exclusivamente el cierre global, incluso sin selecciones locales."""
+    decision = json.loads((root / "informe/cierre/seleccion_global.json").read_text(encoding="utf-8"))
+    path = root / "outputs" / decision["serie"] / decision["checkpoint"]
+    if not path.is_file():
+        raise FileNotFoundError(f"Faltan los pesos seleccionados. Consulta DEMO.md. Ruta esperada: {path}")
+    if sha256(path) != decision["sha256"]:
+        raise ValueError("Los pesos no corresponden al cierre de la práctica.")
+    return path
 
 
 def selected(root):
+    if root is None:
+        return global_checkpoint()
     decision = json.loads((root / "selection.json").read_text(encoding="utf-8"))
     path = root / decision["checkpoint"]
     if sha256(path) != decision["sha256"]:

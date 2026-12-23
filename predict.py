@@ -6,7 +6,7 @@ import torch
 from PIL import Image
 
 from modelo import device, restore
-from exp_comun import SERIES, selected
+from exp_comun import selected
 
 
 @torch.inference_mode()
@@ -27,8 +27,9 @@ def predict(image, path):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("image", type=Path)
-    p.add_argument("--root", type=Path, default=SERIES)
-    p.add_argument("--checkpoint", type=Path)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--root", type=Path, help="Selección local alternativa al cierre global")
+    group.add_argument("--checkpoint", type=Path)
     args = p.parse_args()
     for label, probability in predict(args.image, args.checkpoint or selected(args.root)):
         print(f"{label}: {probability:.2%}")

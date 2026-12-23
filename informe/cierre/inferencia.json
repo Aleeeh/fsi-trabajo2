@@ -1,0 +1,33 @@
+{
+  "torch": "2.6.0+cu124",
+  "hilos": 4,
+  "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "sha256": "3da56e170302885f0519aee6ebc264fb8a16518b0ad505f1038a33e1962f1f88",
+  "imagenes": 365,
+  "lote": 32,
+  "cpu_inferencia": {
+    "segundos": [
+      6.48001640000075,
+      5.328698999999688,
+      4.163685399999849,
+      4.07550910000009,
+      4.19666529999995
+    ],
+    "mediana": 4.19666529999995,
+    "aciertos": 351,
+    "diferencias_cpu": 0
+  },
+  "cuda_inferencia": {
+    "segundos": [
+      0.10503200000039215,
+      0.10122419999970589,
+      0.10013509999953385,
+      0.09961959999964165,
+      0.09905579999940528
+    ],
+    "mediana": 0.10013509999953385,
+    "aciertos": 351,
+    "diferencias_cpu": 0
+  },
+  "gpu": "NVIDIA GeForce RTX 4070"
+}

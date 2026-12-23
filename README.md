@@ -1,8 +1,8 @@
 # Clasificación de flores con CNN y ResNet18
 
-[Flora · Demostración interactiva](DEMO.md). En Mac, [descarga Flora-Mac.zip con T5 incluido](https://github.com/Aleeeh/fsi-trabajo2/releases/download/flora-v1/Flora-Mac.zip), descomprime el ZIP y abre **Abrir Flora.command**. En Windows, abre **Abrir Flora.cmd** desde el proyecto con los pesos instalados.
+[Flora · Demostración interactiva](DEMO.md). En Mac, [descarga Flora-Mac.zip con T5 incluido](https://github.com/Aleeeh/fsi-trabajo2/releases/download/flora-v2/Flora-Mac.zip), descomprime el ZIP y abre **Abrir Flora.command**. En Windows, abre **Abrir Flora.cmd** desde el proyecto con los pesos instalados.
 
-[Diario experimental · decisiones, motivos y pruebas pendientes](DIARIO_EXPERIMENTAL.md)
+[Guía de defensa y ensayo](GUIA_DEFENSA.md) · [Diario experimental · decisiones, motivos y pruebas pendientes](DIARIO_EXPERIMENTAL.md)
 
 [Pesos de la segunda ronda](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/ronda2-30) · [SHA-256](informe/ronda2/SHA256SUMS). Cada ZIP contiene diez modelos y cuatro extractores de una semilla. Extraer en la raíz de una copia limpia del proyecto. Los pesos se guardan bajo `outputs/ronda2/`. Las imágenes del informe usan los [créditos de TensorFlow Flowers](informe/v2/flowers_LICENSE.txt).
 
@@ -51,7 +51,7 @@ La versión histórica se conserva en [0cc9ad3](https://github.com/Aleeeh/fsi-tr
 | tulips | 636 | 80 | 79 |
 | **Total** | **2.922** | **365** | **365** |
 
-Se decodifican las fotos en RGB, se calcula SHA-256 y se comparan miniaturas de luminancia de 32 × 32 mediante correlación normalizada (umbral 0,955). La revisión de [pairs.csv](auditoria/pairs.csv) encontró tres pares exactos y dieciséis candidatos visuales. Se descartaron dos coincidencias espurias de paisajes (`distinct`), identificadas por hash. Para los grupos conectados se conserva una sola copia o se excluye el grupo completo ante etiquetas contradictorias. El índice de [manifest.csv](auditoria/manifest.csv) explica cada inclusión y descarte. Este filtro puede pasar por alto recortes fuertes, espejados y cambios de perspectiva. Revisar de nuevo las parejas si cambia la fuente.
+Se calcula SHA-256 sobre los bytes del archivo, se decodifican las fotos en RGB y se comparan miniaturas de luminancia de 32 × 32 mediante correlación normalizada (umbral 0,955). La revisión de [pairs.csv](auditoria/pairs.csv) encontró tres pares exactos y dieciséis candidatos visuales. Se descartaron dos coincidencias espurias de paisajes (`distinct`), identificadas por hash. Para los grupos conectados se conserva una sola copia o se excluye el grupo completo ante etiquetas contradictorias. El índice de [manifest.csv](auditoria/manifest.csv) explica cada inclusión y descarte. Este filtro puede pasar por alto recortes fuertes, espejados y cambios de perspectiva. Revisar de nuevo las parejas si cambia la fuente.
 
 ## Implementación
 

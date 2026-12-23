@@ -28,7 +28,7 @@ T7, suavizado & 95,98\pct & 95,92\pct & \textbf{0,187} & 386 s\\
 {\small\color{gris}Medias de tres semillas. Usamos la primera ronda para las referencias repetidas. El tiempo incluye entrenamiento y validación de todas las fases de cada ejecución, no la inferencia de una fotografía.}
 
 \tema{Qué aporta partir de ImageNet}
-Con el extractor T1 ganamos 16,35 puntos sobre la CNN base y 8,86 sobre la CNN mejorada. Descongelar el último bloque añadió 2,65 puntos sin aumento y 2,37 con aumento. T5 superó a la base en 20,10 puntos. Si el coste de entrenamiento fuese prioritario, T1 ofreció un 92,51\pct{} en unos dos minutos.
+T1 superó a Base en 16,35 puntos y a E\_aug en 8,86. Cambiaron a la vez la arquitectura, la resolución y los pesos de partida. Para aislar el ajuste del último bloque comparamos T2 con T1 y T3b con T3. Ganamos 2,65 puntos sin aumento y 2,37 con aumento.
 
 \tema{Exactitud y confianza llevan a decisiones distintas}
 T5 alcanzó una confianza de al menos el 90\pct{} en 1.030 de 1.095 predicciones, con 22 fallos entre ellas. T7 superó ese umbral en 756 ocasiones y falló dos. T7 resulta interesante si se puede derivar un caso dudoso a revisión humana, aunque el sistema tendría que revisar más imágenes. Para afirmar que está mejor calibrado habría que estudiar todo el rango de probabilidades.

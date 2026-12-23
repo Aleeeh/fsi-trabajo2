@@ -13,4 +13,4 @@ En Overleaf, crea un proyecto mediante «Subir proyecto», selecciona el ZIP y u
 
 ## Antes de entregar
 
-Revisad la autoría y las conclusiones. El documento se compila sin pesos, sin dataset y sin ejecutar Python. El capítulo 05 deja documentado el protocolo de prueba. Cuando se autorice y complete la evaluación, incorporad el resultado real del archivo elegido en ese capítulo, revisad el resumen y actualizad el estado en la portada. Las cifras actuales son de validación.
+Revisad la autoría y las conclusiones. El documento se compila sin pesos, sin dataset y sin ejecutar Python. El capítulo 15 (archivo `capitulos/05-prueba.tex`) deja documentado el protocolo de prueba. Cuando se autorice y complete la evaluación, incorporad el resultado real del archivo elegido en ese capítulo, revisad el resumen y actualizad el estado en la portada. Las cifras actuales son de validación.

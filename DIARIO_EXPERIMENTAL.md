@@ -146,3 +146,38 @@ Verificamos la huella de los 63 pesos finales y la correspondencia entre histori
 La [decisión global](informe/cierre/seleccion_global.json) fija T5 de la segunda ronda. Se conserva la semilla 1337 prefijada y la época de ajuste 15, con 351 aciertos de 365 en validación. La media del 96,26 % incluye también las otras dos semillas. Se descarta elegir la semilla 1339 por sus 352 aciertos, ya que supondría cambiar el criterio después de ver las cifras.
 
 La [memoria](memoria-latex/main.pdf) y el [cuaderno](Defensa.ipynb) se han preparado con información de validación. La prueba interna sigue pendiente. Se ha añadido una comprobación de la huella elegida para impedir que el ganador de otra ronda consuma por error la prueba del reparto v2.
+
+## 13. Revisión docente y alcance de los datos
+
+**Pregunta.** ¿Qué podemos defender sobre la independencia de la reserva? La [auditoría](AUDITORIA_DOCENTE.md) verificó las 63 ejecuciones y 22.995 predicciones de validación. Al comparar únicamente nombres de clase y archivo del manifiesto con los directorios históricos, encontramos 285 coincidencias en entrenamiento y 39 en validación de fsi-trabajo2, y 244 y 38 en wt_transfer_gpu. La unión contiene 355 de las 365 rutas reservadas (97,26 %).
+
+**Interpretación y decisión.** La presencia en una carpeta antigua no demuestra igualdad de contenido ni uso efectivo. En v2 no aparecen cruces de grupos o huellas registrados. Mantenemos el reparto cerrado porque excluir rutas ahora dejaría una muestra pequeña y seleccionada a posteriori. Limitamos la afirmación de independencia al ajuste y la selección de v2. Corregimos la descripción de SHA-256, calculado sobre los bytes del archivo. La semejanza visual se estudia aparte. No abrimos fotografías de prueba para esta comprobación.
+
+## 14. Incertidumbre y parada de la búsqueda
+
+**Motivo.** La desviación entre semillas describe variación de entrenamiento. Para estudiar la dependencia respecto a las fotos agrupamos las tres semillas por imagen y remuestreamos 365 imágenes emparejadas, 10.000 veces con semilla 1337. [Código reproducible](intervalos_validacion.py) sobre los CSV de validación.
+
+| T5 frente a | Diferencia en puntos | Percentiles 2,5 y 97,5 | Corrige / pierde |
+|---|---:|---:|---:|
+| T6 | +1,37 | +0,27 a +2,56 | 22 / 7 |
+| T3b | +0,91 | −0,18 a +2,10 | 21 / 11 |
+| T4 | +0,27 | −0,55 a +1,19 | 17 / 14 |
+| T7 | +0,27 | −0,91 a +1,55 | 17 / 14 |
+
+**Decisión.** Conservamos el aumento y la selección de T5. La ventaja sobre T4 y T7 es de tres aciertos netos en tres pasadas. Los intervalos son descriptivos y posteriores a la selección. No justifican afirmar que T5 sea inequívocamente superior. Cerramos la búsqueda para limitar el ajuste a validación. Ningún cambio de pesos, semilla, arquitectura o datos.
+
+## 15. Ensayo de validación y coste de inferencia
+
+**Problema y acción.** El predictor por defecto heredaba T3b de la primera ronda. Centralizamos la resolución y verificación SHA-256 del cierre global en exp_comun.py para consola, evaluación y Flora. Se mantienen las opciones explícitas de diagnóstico. Retiramos las instrucciones de prueba con ganadores históricos.
+
+**Comprobación.** Ejecutamos `python ensayo_validacion.py --medir`. Se verificaron permisos, espacio y ausencia del marcador. Se generaron CSV, informe por clase, matriz y ejemplos en outputs/ensayo-validacion. T5, semilla 1337 y época 15, reprodujo las 365 etiquetas predichas, 351 aciertos (96,16 %) y F1 macro 96,07 %. Los informes originales se conservaron.
+
+**Medición.** Una pasada de calentamiento y cinco cronometradas en cada dispositivo, lotes de 32, PyTorch 2.6.0, entradas precargadas y sincronización CUDA. Mediana de 4,197 s en CPU AMD con cuatro hilos y 0,100 s en RTX 4070. Aceleración de 41,9 veces con las mismas 365 etiquetas. La comparación solo cubre inferencia por lotes. [Tiempos sin redondear](informe/cierre/inferencia.json).
+
+## 16. Memoria y preparación de la defensa
+
+Contrastamos Base con la función crear_modelo del [cuaderno docente](https://github.com/cayetanoguerra/cayetanoguerra.github.io/blob/master/ia/nbpy/redneuronal7.ipynb). Añadimos las diferencias de arquitectura y optimización, los límites de la comparación con ImageNet, los tiempos y la incertidumbre a la memoria. El ZIP de 20 fuentes recompila en limpio y reproduce el texto de las 19 páginas. La [guía de defensa](GUIA_DEFENSA.md) recoge ejemplos, límites de softmax y preguntas.
+
+Pasaron 12 pruebas automáticas, incluidas las de integridad del cierre. La prueba de integración usa datos sintéticos aislados. Ejecutamos las ocho celdas de código del cuaderno con IPython. El paquete Mac revisado se extrajo en una carpeta temporal de Windows. Comprobamos permisos registrados, finales de línea, tres pruebas de Flora y predicción por consola sin selección local.
+
+**Pendiente.** Confirmar el arranque en macOS, ensayar fotos externas propias y acordar responsable y equipo tras confirmar el historial de las demás copias. El marcador es local. La prueba definitiva sigue reservada.

@@ -136,23 +136,15 @@ Get-Content "$serie\selection.json"
 
 Se elige la mayor media de exactitud de validación, desempate por menor desviación muestral y nombre. Se usa siempre el checkpoint de la primera semilla indicada (1337), para evitar elegir la mejor semilla a posteriori. Una vez cerrado el directorio, el entrenamiento no añade experimentos a esa serie. No confundir la media de validación de tres modelos con la evaluación de un solo checkpoint.
 
-## 7. Una sola evaluación final y predicción
+## 7. Cierre global y ensayo de defensa
 
-**Ejecuta este bloque únicamente tras cerrar las decisiones anteriores.** Consume la reserva del reparto. El bloqueo en test_usado.json se crea antes de inferir. Si la máquina se interrumpe, revisa el estado y documenta el incidente antes de decidir cómo recuperar el informe. No borres el bloqueo para seguir ajustando.
+La serie anterior configura una réplica histórica. Usad el [cierre global](informe/cierre/README.md) para la defensa. Ejecutad desde la raíz con los pesos T5 instalados y el entorno activo.
 
-```powershell
-& $py evaluate.py --data-dir $datos --root $serie --final-test
-$elegido = (Get-Content "$serie\selection.json" -Raw | ConvertFrom-Json).checkpoint
-$informe = Join-Path (Split-Path (Join-Path $serie $elegido)) 'evaluacion_test'
-Get-Content "$informe\report.json"
-Import-Csv "$informe\predicciones.csv" | Where-Object correct -eq 'False' | Sort-Object { [double]$_.confidence } -Descending | Select-Object -First 10
+```
+python predict.py foto_propia.jpg
 ```
 
-Para una foto nueva, sustituir la ruta por la de la imagen:
-
-```powershell
-& $py predict.py 'C:\ruta\mi_flor.jpg' --root $serie
-```
+Solo en la copia del equipo con los datos v2, `python ensayo_validacion.py` reproduce la validación en una carpeta separada. No se debe evaluar la reserva desde una réplica.
 
 ## 8. Preparar la entrega
 

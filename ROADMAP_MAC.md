@@ -1,6 +1,6 @@
 # Entrenar en Mac con chip M · FSI
 
-> **Guía histórica.** La [selección global](informe/cierre/README.md) ya está cerrada con T5 de la segunda ronda. Dejad el test reservado. No ejecutéis el paso 8 desde otra copia del proyecto.
+> **Guía histórica.** La [selección global](informe/cierre/README.md) ya está cerrada con T5 de la segunda ronda. Dejad el test reservado. La demo solo necesita el paquete de Flora.
 
 Guía para los dos portátiles Apple Silicon. Ejecutad los bloques en **Terminal (zsh)** desde la raíz del repositorio. Cada Mac tendrá su propio entorno, fotos y pesos. Para empezar, seguid los pasos 1–5. El paso 8 corresponde a una sola persona.
 
@@ -169,20 +169,15 @@ tar -czf "${serie}-validacion.tgz" -C "$serie" entorno.txt por_semilla.csv resum
 
 Comparad las medias y la dispersión de validación de los cuatro modelos comunes. Aunque coincidan las semillas, puede haber variación entre chips o versiones. El equipo de réplica termina aquí. La decisión principal se toma en la serie acordada, sin elegir el portátil cuyo resultado salga mejor.
 
-## 8. Solo el equipo designado · prueba final
+## 8. Cierre global y ensayo de defensa
 
-Si el PC con Windows hará el test, omitid este bloque en ambos Mac. La orden evalúa el checkpoint de la primera semilla indicada para el modelo elegido por validación. Guardad la salida. No repitáis el test desde otro clon.
+La serie anterior configura una réplica histórica. Usad el [cierre global](informe/cierre/README.md) para la defensa. Ejecutad desde la raíz con los pesos T5 instalados y el entorno activo.
 
-```zsh
-python evaluate.py --data-dir "$datos" --root "$serie" --final-test
-python -c 'import json,sys; from pathlib import Path; r=Path(sys.argv[1]); p=r/json.loads((r/"selection.json").read_text())["checkpoint"]; print((p.parent/"evaluacion_test"/"report.json").read_text())' "$serie"
+```
+python predict.py foto_propia.jpg
 ```
 
-Para clasificar una foto nueva después de la selección, sustituid el nombre del archivo:
-
-```zsh
-python predict.py "$HOME/Pictures/mi_flor.jpg" --root "$serie"
-```
+Solo en la copia del equipo con los datos v2, `python ensayo_validacion.py` reproduce la validación en una carpeta separada. No se debe evaluar la reserva desde una réplica.
 
 ## Incidencias habituales
 

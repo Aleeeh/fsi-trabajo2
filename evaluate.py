@@ -9,7 +9,7 @@ from torchvision.datasets import ImageFolder
 from sklearn.metrics import classification_report
 
 from modelo import device, restore
-from exp_comun import SERIES, selected, check_open
+from exp_comun import selected, check_open
 from prepare_data import DEFAULT, sha256, verify, write_csv
 from transfer import guardar_matriz
 import matplotlib.pyplot as plt
@@ -32,7 +32,9 @@ def examples(rows, folder, dest):
 
 
 @torch.inference_mode()
-def evaluate(root, data, final=False, checkpoint=None):
+def evaluate(root, data, final=False, checkpoint=None, *, validation_dir=None):
+    if final and validation_dir is not None:
+        raise ValueError("El destino alternativo solo sirve para validación")
     if final and checkpoint is not None:
         raise ValueError("El test requiere la selección cerrada")
     if final:
@@ -57,7 +59,7 @@ def evaluate(root, data, final=False, checkpoint=None):
     classes = dataset.classes
     if classes != meta["classes"]:
         raise ValueError("Las clases o su orden han cambiado")
-    dest = path.parent / f"evaluacion_{split}"
+    dest = validation_dir or path.parent / f"evaluacion_{split}"
     # Una sola reserva por reparto incluso si se cambia la carpeta de resultados.
     lock = data / "test_usado.json"
     if final:
@@ -87,7 +89,7 @@ def evaluate(root, data, final=False, checkpoint=None):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=SERIES)
+    p.add_argument("--root", type=Path, help="Selección local alternativa al cierre global")
     p.add_argument("--data-dir", type=Path, default=DEFAULT)
     group = p.add_mutually_exclusive_group()
     group.add_argument("--checkpoint", type=Path, help="Solo para validación")

@@ -1,0 +1,61 @@
+\capitulo{Qué ganamos y cuánto cuesta}
+\tema{Del ejemplo docente a nuestra referencia}
+El cuaderno docente [3] y nuestra Base procesan entradas RGB de $150\times150$. Los dos primeros bloques conservan la secuencia de convolución de $3\times3$, ReLU y máximo de $2\times2$. Ambos entrenan con Adam y entropía cruzada. Adaptamos la salida a las cinco flores y cambiamos la forma de resumir los mapas.
+
+\begingroup\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Componente} & \textbf{Ejemplo de clase [3]} & \textbf{Base de este estudio}\\\midrule
+Canales por bloque & 32, 64 & 32, 64, 128\\
+Resumen espacial & Aplanado de 82.944 valores & Promedio global de 128 mapas\\
+Capas densas & 128 unidades y 10 salidas & 5 salidas directas\\
+Dropout & 0,25 y 0,50 & 0,40\\
+Tasa inicial & 0,0003 & 0,001\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+El promedio global evita conectar cada posición con cada neurona de una capa densa. Base tiene 93.893 parámetros. Su 76,16\pct{} corresponde a esta adaptación. No medimos por separado el efecto de cada cambio respecto al cuaderno.
+
+\tema{Entrenamiento e inferencia}
+T1 entrena 2.565 parámetros de la cabeza en unos 123 s y alcanza el 92,51\pct. T5 ajusta hasta 8.391.173 parámetros, tarda 438 s y llega al 96,26\pct. Ganamos 41 aciertos netos en tres pasadas a cambio de multiplicar por 3,56 el tiempo de entrenamiento. Ambos usan la misma arquitectura al predecir.
+
+Para medir el coste de clasificar, ejecutamos el mismo T5 de la semilla 1337 en ambos dispositivos. Usamos PyTorch 2.6.0, lotes de 32, una pasada de calentamiento y cinco cronometradas sobre las 365 fotos de validación. Los tensores ya estaban en cada dispositivo. Sincronizamos CUDA antes de detener el reloj.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Dispositivo} & \textbf{Mediana} & \textbf{Rango (s)} & \textbf{Aciertos}\\\midrule
+CPU AMD, 4 hilos & 4,197 s & 4,076 a 6,480 & 351/365\\
+GPU RTX 4070 & 0,100 s & 0,099 a 0,105 & 351/365\\
+\bottomrule
+\end{tabular*}
+
+\nota{La GPU procesó el conjunto 41,9 veces más rápido y coincidió en las 365 etiquetas. Esta relación excluye lectura, transformación y envío de fotos. La latencia de una consulta en la aplicación depende también de esos pasos y del equipo.}
+
+\capitulo{¿Cuánto respaldo tiene la elección de T5?}
+Cada fotografía aparece en las tres semillas de cada configuración. Para comparar dos modelos conservamos juntas todas las predicciones de una misma foto. Así evitamos contar las 1.095 observaciones como imágenes independientes.
+
+\tema{Comparación por fotografía}
+Para cada foto calculamos la fracción de semillas que acierta T5 y restamos la fracción del otro modelo. Remuestreamos 365 fotos con reemplazo y promediamos esas diferencias. Repetimos el proceso 10.000 veces con semilla 1337. Los percentiles 2,5 y 97,5 delimitan el intervalo descriptivo del 95\pct.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{T5 frente a} & \textbf{Corrige} & \textbf{Pierde} & \textbf{Ventaja (pp)} & \textbf{Intervalo (pp)}\\\midrule
+T6 & 22 & 7 & $+1{,}37$ & $[+0{,}27\,;\,+2{,}56]$\\
+T3b & 21 & 11 & $+0{,}91$ & $[-0{,}18\,;\,+2{,}10]$\\
+T4 & 17 & 14 & $+0{,}27$ & $[-0{,}55\,;\,+1{,}19]$\\
+T7 & 17 & 14 & $+0{,}27$ & $[-0{,}91\,;\,+1{,}55]$\\
+\bottomrule
+\end{tabular*}
+
+{\small\color{gris}Corrige y pierde cuentan cambios de fallo a acierto y de acierto a fallo al pasar a T5 en las tres semillas. Calculamos los puntos porcentuales (pp) antes de redondear las medias.}
+
+\tema{Dos preguntas con respuestas distintas}
+\textbf{¿Conservamos el aumento?} Sí. Frente a T6, T5 gana 15 aciertos netos en tres pasadas. El intervalo se mantiene por encima de cero. La comparación respalda el aumento en esta configuración y con estas imágenes.
+
+\textbf{¿Hay un ganador indiscutible?} Frente a T4 y T7 la diferencia equivale a un acierto adicional por pasada en promedio. Ambos intervalos incluyen el cero. Mantenemos T5 por la regla de selección fijada. La desviación de 0,16 puntos entre semillas describe la estabilidad del entrenamiento sobre estas mismas fotos.
+
+\tema{Límite de la comparación}
+El análisis es posterior a la búsqueda y reutiliza la validación. Los intervalos condicionan el resultado a las tres semillas observadas y no corrigen la selección entre múltiples configuraciones. Se pueden reproducir desde los CSV con \texttt{intervalos\_validacion.py}.
+
+\nota{Cerramos la búsqueda porque las últimas variantes apenas cambian el número de aciertos y seguir eligiendo sobre las mismas fotos puede favorecer peculiaridades de la validación. La prueba interna sigue reservada.}
