@@ -1,4 +1,4 @@
-"""FSI · Carlos Ortiz Viera y Alejandro Bolaños Briganty.
+"""FSI · Carlos Kilian Ortiz Viera y Alejandro Bolaños Briganty.
 
 Clasificador de cinco flores con PyTorch. Desde la carpeta del proyecto:
     python clasificador.py demo/ejemplos/daisy.jpg

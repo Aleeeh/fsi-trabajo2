@@ -1,4 +1,4 @@
-# Ensayo de defensa · Carlos Ortiz Viera y Alejandro Bolaños Briganty
+# Ensayo de defensa · Carlos Kilian Ortiz Viera y Alejandro Bolaños Briganty
 
 **Objetivo.** Explicar por qué elegimos T5 y dónde acaba la evidencia. La demostración acepta fotos propias. La reserva v2 queda fuera de esta sesión.
 

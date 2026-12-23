@@ -2,7 +2,7 @@
 
 [Instrucciones del paquete académico](LEEME-ENTREGA.txt). La entrega por OneDrive se prepara por separado. El código fuente automático de GitHub no incluye los pesos ni las imágenes originales.
 
-[Flora · Demostración interactiva](DEMO.md). En Mac, [descarga Flora-Mac.zip con T5 incluido](https://github.com/Aleeeh/fsi-trabajo2/releases/download/entrega-final/Flora-Mac.zip), descomprime el ZIP y abre **Abrir Flora.command**. En Windows, abre **Abrir Flora.cmd** desde el proyecto con los pesos instalados.
+[Flora · Demostración interactiva](DEMO.md). En Mac, [descarga Flora-Mac.zip con T5 incluido](https://github.com/Aleeeh/fsi-trabajo2/releases/download/entrega-final-v2/Flora-Mac.zip), descomprime el ZIP y abre **Abrir Flora.command**. En Windows, abre **Abrir Flora.cmd** desde el proyecto con los pesos instalados.
 
 [Auditoría final](AUDITORIA_FINAL.md) · [Guía de defensa y ensayo](GUIA_DEFENSA.md) · [Diario experimental · decisiones, motivos y resultados](DIARIO_EXPERIMENTAL.md)
 

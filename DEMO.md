@@ -2,7 +2,7 @@
 
 ## Mac · Paquete con el modelo incluido
 
-1. Descarga [Flora-Mac.zip](https://github.com/Aleeeh/fsi-trabajo2/releases/download/entrega-final/Flora-Mac.zip). Elige ese archivo en lugar del código fuente automático de GitHub. Incluye los pesos T5 y cinco ejemplos de entrenamiento. No hace falta descargar el dataset ni entrenar.
+1. Descarga [Flora-Mac.zip](https://github.com/Aleeeh/fsi-trabajo2/releases/download/entrega-final-v2/Flora-Mac.zip). Elige ese archivo en lugar del código fuente automático de GitHub. Incluye los pesos T5 y cinco ejemplos de entrenamiento. No hace falta descargar el dataset ni entrenar.
 2. En «Acerca de este Mac», comprueba el chip. Usa [Python para macOS](https://www.python.org/downloads/macos/) **3.13** para Apple Silicon (M1 o posterior, sin Rosetta) o **3.11** para Intel. Si ya tienes esa versión, puedes continuar.
 3. Descomprime y mueve la carpeta Flora a su ubicación definitiva. Haz doble clic en **Abrir Flora.command**. El primer inicio instala las dependencias en un entorno exclusivo de la carpeta y necesita Internet. Los siguientes inicios reutilizan ese entorno.
 4. Si el archivo carece de permiso de ejecución, abre Terminal en la carpeta Flora y ejecuta `bash "Abrir Flora.command"`. Si macOS muestra una advertencia, verifica la procedencia de la descarga antes de continuar. Si falla la verificación SSL de pip tras instalar Python desde python.org, usa el asistente Install Certificates.command de esa versión de Python.

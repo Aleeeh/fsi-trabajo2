@@ -1,6 +1,6 @@
 FUNDAMENTOS DE LOS SISTEMAS INTELIGENTES  |  PRÁCTICA 2
 Clasificación de flores con redes convolucionales en PyTorch
-Carlos Ortiz Viera y Alejandro Bolaños Briganty  ·  ULPGC  ·  2026–2027
+Carlos Kilian Ortiz Viera y Alejandro Bolaños Briganty  ·  ULPGC  ·  2026–2027
 
 1. REVISIÓN SIN INSTALAR NADA
 

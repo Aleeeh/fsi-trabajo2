@@ -2,7 +2,7 @@
 
 > **Documento histórico.** Las observaciones describen la versión auditada. Las correcciones y comprobaciones posteriores están en las entradas 13–16 del [diario](DIARIO_EXPERIMENTAL.md). Para ejecutar el proyecto, seguir la [guía vigente](GUIA_DEFENSA.md).
 
-**Carlos Ortiz Viera y Alejandro Bolaños Briganty** · FSI · Revisión local de `3867b19` · Rama `mejora/cnn-reproducible`
+**Carlos Kilian Ortiz Viera y Alejandro Bolaños Briganty** · FSI · Revisión local de `3867b19` · Rama `mejora/cnn-reproducible`
 
 **Dictamen provisional.** El proyecto demuestra un proceso experimental sólido y cumple los requisitos técnicos de la captura. Mantendría T5 y cerraría los entrenamientos. Antes de evaluar, pediría precisar qué independencia tiene la reserva, unificar el modelo usado en la defensa y ensayar el procedimiento en validación. La nota dependerá también de la exposición y de la entrega final. El enunciado facilitado carece de baremo numérico.
 
