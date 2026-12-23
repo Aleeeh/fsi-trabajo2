@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "model": "hybrid",
+    "config": {
+      "family": "hybrid",
+      "filters": [
+        64,
+        128,
+        256,
+        256
+      ],
+      "dropout": 0.2,
+      "aug": false,
+      "lr": 0.001,
+      "wd": 0.0,
+      "bn": false,
+      "layer4_lr": 0.0001,
+      "plateau": false,
+      "smoothing": 0.0,
+      "crop": false,
+      "erase": false
+    },
+    "seed": 1337,
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "recipe": {
+      "train.py": "3fdb9257b326d58d150f5369a4f88d41a27b68d8f84e8fa4c2bc67aada9fa881",
+      "modelo.py": "f5c295a2701c9b88b970242c11fbe23c300384b5a85669806c08515698d41d80",
+      "transfer.py": "d03555451a978b72a3245a306a7fc2fc24d94450b3d53bc99eee4696a2fb5611"
+    },
+    "imagenet": true,
+    "layer4_lr": null,
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "smoke": false,
+    "monitor": "val_accuracy",
+    "patience": 10,
+    "limit": 100,
+    "batch_size": 32,
+    "workers": 2,
+    "python": "3.13.14",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "device": "NVIDIA GeForce RTX 4070"
+  },
+  "phases": {
+    "hybrid": {
+      "epoch": 10,
+      "loss": 0.24511682642477167,
+      "accuracy": 0.9140999315537304,
+      "val_loss": 0.2636956432094313,
+      "val_accuracy": 0.9287671232876712,
+      "epochs": 20,
+      "seconds": 99.11,
+      "trainable": 964741
+    }
+  },
+  "best": {
+    "epoch": 10,
+    "loss": 0.24511682642477167,
+    "accuracy": 0.9140999315537304,
+    "val_loss": 0.2636956432094313,
+    "val_accuracy": 0.9287671232876712,
+    "epochs": 20,
+    "seconds": 99.11,
+    "trainable": 964741
+  },
+  "sha256": "83e94b978fbfebed8f4f7d33b3b7c3fa71473d3bf6b5477b8612e194c4c21aaf"
+}

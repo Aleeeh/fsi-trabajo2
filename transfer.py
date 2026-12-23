@@ -54,7 +54,7 @@ class Resnet(nn.Module):
         return b.fc(x)
 
 
-def configurar(model, modo):
+def configurar(model, modo, layer4_lr=LR_LAYER4):
     for p in model.base.parameters():
         p.requires_grad = False
     for p in model.base.fc.parameters():
@@ -67,7 +67,7 @@ def configurar(model, modo):
     grupos = [{"params": list(model.base.fc.parameters()), "lr": LR_FC}]
     if modo == "parcial":
         grupos.insert(0, {"params": [p for p in model.base.layer4.parameters() if p.requires_grad],
-                          "lr": LR_LAYER4})
+                          "lr": layer4_lr})
     return torch.optim.Adam(grupos)
 
 

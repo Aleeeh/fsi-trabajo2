@@ -1,0 +1,51 @@
+{
+  "daisy": {
+    "precision": 0.8208955223880597,
+    "recall": 0.873015873015873,
+    "f1-score": 0.8461538461538461,
+    "support": 63.0
+  },
+  "dandelion": {
+    "precision": 0.7857142857142857,
+    "recall": 0.8555555555555555,
+    "f1-score": 0.8191489361702128,
+    "support": 90.0
+  },
+  "roses": {
+    "precision": 0.6307692307692307,
+    "recall": 0.6507936507936508,
+    "f1-score": 0.640625,
+    "support": 63.0
+  },
+  "sunflowers": {
+    "precision": 0.8923076923076924,
+    "recall": 0.8405797101449275,
+    "f1-score": 0.8656716417910447,
+    "support": 69.0
+  },
+  "tulips": {
+    "precision": 0.7714285714285715,
+    "recall": 0.675,
+    "f1-score": 0.72,
+    "support": 80.0
+  },
+  "accuracy": 0.7808219178082192,
+  "macro avg": {
+    "precision": 0.7802230605215679,
+    "recall": 0.7789889579020013,
+    "f1-score": 0.7783198848230206,
+    "support": 365.0
+  },
+  "weighted avg": {
+    "precision": 0.7820621414978397,
+    "recall": 0.7808219178082192,
+    "f1-score": 0.7800597667029959,
+    "support": 365.0
+  },
+  "split": "val",
+  "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+  "external_test": false,
+  "model": "e_crop",
+  "seed": 1339,
+  "checkpoint_sha256": "3fa36461b33317ebab5bf8ae5475cf06da94a692d73856989cfb0d43424a629d"
+}

@@ -2,9 +2,11 @@
 
 [Diario experimental · decisiones, motivos y pruebas pendientes](DIARIO_EXPERIMENTAL.md)
 
+[Pesos de la segunda ronda](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/ronda2-30) · [SHA-256](informe/ronda2/SHA256SUMS). Cada ZIP contiene diez modelos y cuatro extractores de una semilla. Extraer en la raíz de una copia limpia del proyecto. Los pesos se guardan bajo `outputs/ronda2/`. Las imágenes del informe usan los [créditos de TensorFlow Flowers](informe/v2/flowers_LICENSE.txt).
+
 **[Resultados v2 y análisis antes del test](informe/v2/README.md)** · [27 curvas](informe/v2/curvas.md) · [Pesos por semilla](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/entrenamiento-v2-27)
 
-La serie principal ya está entrenada. En validación destacan E_aug (83,65 %) y T3b (95,34 %), medias de tres semillas. La selección sigue abierta. El test v2 queda reservado para una única evaluación del equipo.
+Tras la [segunda ronda](informe/ronda2/README.md), en validación destacan E_aug (83,65 %) y T5 (96,26 %), medias de tres semillas. La selección sigue abierta. El test v2 queda reservado para una única evaluación del equipo.
 
 Práctica de FSI en PyTorch. Elegid la guía de vuestro equipo antes de preparar los datos.
 

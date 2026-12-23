@@ -20,7 +20,7 @@ from torchvision import datasets
 from modelo import MODELS, build, device, transform
 from exp_comun import SERIES, code_version, check_open
 from prepare_data import CLASSES, DEFAULT, verify, write_csv, sha256
-from transfer import configurar, guardar_curvas, LR_LAYER4
+from transfer import configurar, guardar_curvas
 import matplotlib.pyplot as plt
 
 SEEDS = (1337, 1338, 1339)
@@ -55,18 +55,26 @@ def run_epoch(model, loader, loss_fn, optimizer=None):
     return total_loss / n, correct / n
 
 
-def fit(model, train, val, optimizer, limit, patience, monitor, folder):
+def fit(model, train, val, optimizer, limit, patience, monitor, folder, *, partial_cfg=None):
     """Una fase. En empate se conserva el primer máximo (o mínimo)."""
     folder.mkdir(parents=True, exist_ok=True)
     loss_fn = nn.CrossEntropyLoss()
+    train_loss = nn.CrossEntropyLoss(label_smoothing=partial_cfg.smoothing if partial_cfg else 0.0)
+    scheduler = None
+    if partial_cfg and partial_cfg.plateau:
+        scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, mode="min", factor=0.5, patience=2, min_lr=1e-6)
     history, best, weights = [], None, None
     start = perf_counter()
     for epoch in range(1, limit + 1):
-        loss, acc = run_epoch(model, train, loss_fn, optimizer)
+        loss, acc = run_epoch(model, train, train_loss, optimizer)
         val_loss, val_acc = run_epoch(model, val, loss_fn)
         if not np.isfinite([loss, val_loss]).all():
             raise ValueError("Pérdida no finita")
         row = dict(epoch=epoch, loss=loss, accuracy=acc, val_loss=val_loss, val_accuracy=val_acc)
+        if scheduler:
+            row.update(lr_layer4=optimizer.param_groups[0]["lr"], lr_fc=optimizer.param_groups[1]["lr"])
+            scheduler.step(val_loss)
         history.append(row)
         print(f"{folder.name} {epoch}/{limit} train={acc:.4f} val={val_acc:.4f} "
               f"val_loss={val_loss:.4f}", flush=True)
@@ -98,9 +106,10 @@ def loader(args, config, split, seed):
                       num_workers=args.workers, persistent_workers=args.workers > 0)
 
 
-def augmentation_grid(data, folder, seed):
+def augmentation_grid(data, folder, seed, config):
     """Ejemplos de entrenamiento sin alterar el estado aleatorio de los lotes."""
-    from modelo import train_transform, validation_transform
+    from modelo import validation_transform
+    train_transform = transform(config, training=True)
     with torch.random.fork_rng(devices=[]):
         torch.random.default_generator.manual_seed(seed)
         images = datasets.ImageFolder(data / "train")
@@ -124,7 +133,7 @@ def experiment(args, name, seed, info):
     transfer = cfg.family in ("extractor", "partial")
     limit = 1 if args.smoke else args.epochs or (30 if transfer else 100)
     meta = dict(model=name, config=asdict(cfg), seed=seed, classes=CLASSES, recipe=code_version(),
-                imagenet=cfg.family != "cnn", layer4_lr=LR_LAYER4 if cfg.family == "partial" else None,
+                imagenet=cfg.family != "cnn", layer4_lr=cfg.layer4_lr if cfg.family == "partial" else None,
                 manifest=info["manifest"], smoke=args.smoke, monitor=args.monitor,
                 patience=args.patience, limit=limit, batch_size=args.batch_size,
                 workers=args.workers, python=platform.python_version(), torch=str(torch.__version__),
@@ -142,7 +151,7 @@ def experiment(args, name, seed, info):
     print(name, seed, meta["device"], flush=True)
     seed_all(seed)
     if cfg.aug and cfg.family == "cnn":
-        augmentation_grid(args.data_dir, folder, seed)
+        augmentation_grid(args.data_dir, folder, seed, cfg)
     net = build(cfg, len(CLASSES), pretrained=True).to(device)
     val = loader(args, cfg, "val", seed)
     phases = ["extractor", "parcial"] if cfg.family == "partial" else [cfg.family]
@@ -151,13 +160,14 @@ def experiment(args, name, seed, info):
         # La fase parcial hereda los mejores pesos del extractor, nunca pesos de otra semilla.
         seed_all(seed)
         if transfer:
-            optimizer = configurar(net, phase)
+            optimizer = configurar(net, phase, cfg.layer4_lr)
         else:
             optimizer = torch.optim.Adam((p for p in net.parameters() if p.requires_grad),
                                          lr=cfg.lr, weight_decay=cfg.wd)
         path = folder if phase == phases[-1] else folder / "extractor"
         results[phase] = fit(net, loader(args, cfg, "train", seed), val, optimizer,
-                             limit, args.patience, args.monitor, path)
+                             limit, args.patience, args.monitor, path,
+                             partial_cfg=cfg if phase == "parcial" else None)
         torch.save(dict(**meta, phase=phase, weights=net.state_dict()), path / "model.pth")
     # metrics.json se escribe al final. Una ejecución interrumpida se repite desde su inicio.
     tmp = result.with_suffix(".tmp")

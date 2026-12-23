@@ -57,7 +57,7 @@ Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría]
 
 **Decisión.** Mantener las fotos difíciles. Revisar la procedencia de etiquetas dudosas sin usar el acierto del modelo para decidirlas. Mantener el criterio acordado de mayor media de validación, desempate por menor desviación y después por nombre. Usar la semilla prefijada 1337 del modelo elegido para una sola prueba coordinada por el equipo.
 
-## 7. Propuestas pendientes de ejecución
+## 7. Propuestas al terminar la primera ronda
 
 | Prioridad | Cambio frente a la referencia | Motivo |
 |---|---|---|
@@ -70,3 +70,44 @@ Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría]
 Antes de añadir una variante, registrar la hipótesis, el cambio aislado, la versión del código y el criterio de comparación. Conservar las tres semillas y separar las series incompatibles. Al terminar, anotar métricas, limitaciones, decisión y enlaces a los artefactos.
 
 [Curvas por semilla](informe/v2/curvas.md) · [Diagnóstico por ejecución](informe/v2/diagnostico.csv) · [Pesos](https://github.com/Aleeeh/fsi-trabajo2/releases/tag/entrenamiento-v2-27)
+
+## 8. Segunda ronda · Plan previo al entrenamiento
+
+[Seguimiento por semilla](informe/ronda2/README.md). Las diez comprobaciones breves en la RTX 4070 y las cinco pruebas de software con imágenes sintéticas pasaron. Se excluyen del análisis. El resumen se regenera con `python resumen_ronda2.py`.
+
+Se repiten E_aug y T3b con el código actualizado para controlar la reproducibilidad. Se comparan ocho variantes con semillas 1337, 1338 y 1339, lote 32 y dos trabajadores sobre el mismo reparto v2. Se reserva el test y se mantiene el criterio del apartado 6. Superar el 85 % con CNN y el 96 % con ResNet18 son objetivos exploratorios. No se modificarán las semillas ni el reparto en función de los resultados.
+
+- Frente a E_aug se prueban por separado E_aug_wd, E_aug_bn, E_crop (recorte aleatorio del 80–100 % del área en lugar del redimensionado para variar encuadres) y E_erase (probabilidad 25 % de ocultar entre el 2 y el 12 % del área para tolerar oclusiones). Los dos últimos podrían ocultar flores pequeñas.
+- Frente a T3b se prueban T4, T5 y T_smooth. Solo cambia la fase de ajuste. T5 reduce a la mitad ambas tasas tras tres épocas sin mejora suficiente de la pérdida de validación, con mínimo 0,000001. T_smooth suaviza las etiquetas al 5 % durante el ajuste para reducir errores de alta confianza. La validación conserva la entropía cruzada habitual.
+- Hybrid combina la ResNet18 congelada y la rama CNN sin aumento. Se compara de forma exploratoria con el extractor T1 de la ronda anterior. No permite atribuir las diferencias a un único factor.
+
+Desde la raíz, con el entorno GPU activo, ejecutar `python train.py --data-dir outputs/datos-v2 --output-dir outputs/ronda2 --models e_aug e_aug_wd e_aug_bn e_crop e_erase t3b t4 t5 t_smooth hybrid --seeds 1337 1338 1339`. Los controles breves se guardan aparte en `smoke/`. Los historiales, curvas y pesos quedan bajo `outputs/ronda2/`. El análisis utiliza únicamente validación.
+
+**Semilla 1337.** E_aug repite el historial de la primera ronda. E_crop empata al 85,48 %. El weight decay combinado cae al 76,71 %. T5 reduce por primera vez las tasas en la época 9 y alcanza 351/365 en la 15, dos aciertos más que T3b. Se mantienen todas las variantes para evitar seleccionar por una única inicialización.
+
+**Semilla 1338.** E_aug_bn sube del 78,08 al 85,21 % entre semillas y E_crop llega al 84,93 %. T_smooth obtiene 352/365 frente a 348/365 de T3b. T4 y T5 empatan con 351 aciertos. La dispersión de BatchNorm aconseja revisar la media y la variabilidad antes de recomendarla.
+
+**Semilla 1339.** E_crop baja al 78,08 %. E_erase mantiene el 83,29 % y supera en tres fotos a E_aug. T5 alcanza 352/365 en la época 13. El híbrido cierra la serie con 336/365.
+
+## 9. Balance de la segunda ronda · Validación
+
+Se completaron 30 entrenamientos (24 variantes y seis controles) con 8.836,62 segundos acumulados en las fases de entrenamiento y validación. Se verificaron los hashes de los 30 pesos finales y se reprodujo la exactitud registrada al volver a inferir sobre las 365 fotos de validación. Los seis controles reproducen los historiales originales y las fases de extractor de T4, T5 y T_smooth coinciden por semilla con T3b. [Resultados y curvas](informe/ronda2/README.md) · [Métricas, tiempos y pérdidas](informe/ronda2/metricas.csv) · [Créditos de las fotos](informe/v2/flowers_LICENSE.txt).
+
+| Configuración | Validación (%) | F1 macro (%) | Decisión provisional |
+|---|---:|---:|---|
+| E_aug | 83,65 ± 1,61 | 83,46 | Mantener como mejor CNN por media. |
+| E_aug_wd | 74,61 ± 3,40 | 74,46 | Descartar esta intensidad. Pierde en las tres semillas. |
+| E_aug_bn | 81,92 ± 3,59 | 81,35 | La mejora con 1338 no se repite en las demás. |
+| E_crop | 82,83 ± 4,12 | 82,52 | Mayor dispersión y menor media. |
+| E_erase | 83,47 ± 0,32 | 83,27 | Alternativa estable. Suma dos aciertos menos que E_aug en las tres repeticiones. |
+| T3b | 95,34 ± 0,27 | 95,26 | Referencia reproducida. |
+| T4 | 95,98 ± 0,16 | 95,94 | Menor pérdida al final del ajuste que T3b (0,256 frente a 0,337). |
+| T5 | 96,26 ± 0,16 | 96,21 | Mejor media. Suma 2, 3 y 5 aciertos frente a T3b. |
+| T_smooth | 95,98 ± 0,42 | 95,92 | Menor pérdida media en la época elegida (0,187). |
+| Hybrid | 92,33 ± 0,47 | 92,41 | No supera al extractor T1 de la primera ronda (92,51 %). |
+
+**Interpretación.** Las primeras reducciones de tasa en T5 se aplicaron en las épocas 9, 6 y 6. Sus mejores épocas fueron 15, 15 y 13. Superó el objetivo del 96 % en las tres semillas. Ninguna CNN propia superó el 85 % de media. El borrado redujo la dispersión y elevó el recall de tulipanes del 72,92 al 76,25 %, pero no mejoró la media global.
+
+**Confianza.** T_smooth cometió 2 errores entre 756 predicciones con confianza de al menos el 90 %, frente a 22 de 1.030 en T5 y 24 de 1.007 en T3b. También emitió menos predicciones por encima del umbral. Esta observación por sí sola no acredita una calibración mejor. La pérdida de entrenamiento suavizada no es directamente comparable con la convencional.
+
+**Decisión.** T5 queda como candidato por el criterio previo. Solo aventaja a T4 y T_smooth en tres aciertos agregados sobre las mismas 365 fotos repetidas. La validación se ha utilizado para comparar muchas variantes. No se ha cerrado la selección ni se ha evaluado el test. No se modifican los pesos ni se escoge la mejor semilla a posteriori.

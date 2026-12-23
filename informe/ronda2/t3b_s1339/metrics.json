@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "model": "t3b",
+    "config": {
+      "family": "partial",
+      "filters": [
+        32,
+        64,
+        128
+      ],
+      "dropout": 0,
+      "aug": true,
+      "lr": 0.001,
+      "wd": 0.0,
+      "bn": false,
+      "layer4_lr": 0.0001,
+      "plateau": false,
+      "smoothing": 0.0,
+      "crop": false,
+      "erase": false
+    },
+    "seed": 1339,
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "recipe": {
+      "train.py": "3fdb9257b326d58d150f5369a4f88d41a27b68d8f84e8fa4c2bc67aada9fa881",
+      "modelo.py": "f5c295a2701c9b88b970242c11fbe23c300384b5a85669806c08515698d41d80",
+      "transfer.py": "d03555451a978b72a3245a306a7fc2fc24d94450b3d53bc99eee4696a2fb5611"
+    },
+    "imagenet": true,
+    "layer4_lr": 0.0001,
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "smoke": false,
+    "monitor": "val_accuracy",
+    "patience": 10,
+    "limit": 30,
+    "batch_size": 32,
+    "workers": 2,
+    "python": "3.13.14",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "device": "NVIDIA GeForce RTX 4070"
+  },
+  "phases": {
+    "extractor": {
+      "epoch": 16,
+      "loss": 0.26338309510614183,
+      "accuracy": 0.9048596851471595,
+      "val_loss": 0.28153877666551774,
+      "val_accuracy": 0.9260273972602739,
+      "epochs": 26,
+      "seconds": 221.94,
+      "trainable": 2565
+    },
+    "parcial": {
+      "epoch": 8,
+      "loss": 0.04348265334280446,
+      "accuracy": 0.9852840520191649,
+      "val_loss": 0.20897006169471838,
+      "val_accuracy": 0.9506849315068493,
+      "epochs": 18,
+      "seconds": 153.19,
+      "trainable": 8391173
+    }
+  },
+  "best": {
+    "epoch": 8,
+    "loss": 0.04348265334280446,
+    "accuracy": 0.9852840520191649,
+    "val_loss": 0.20897006169471838,
+    "val_accuracy": 0.9506849315068493,
+    "epochs": 18,
+    "seconds": 153.19,
+    "trainable": 8391173
+  },
+  "sha256": "52a84ab39d17b08069e1aa4cee9c1bcf72228f2663208a0a55fc0cbad3c87116"
+}

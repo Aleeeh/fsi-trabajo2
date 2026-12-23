@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "model": "e_erase",
+    "config": {
+      "family": "cnn",
+      "filters": [
+        64,
+        128,
+        256,
+        256
+      ],
+      "dropout": 0.2,
+      "aug": true,
+      "lr": 0.001,
+      "wd": 0.0,
+      "bn": false,
+      "layer4_lr": 0.0001,
+      "plateau": false,
+      "smoothing": 0.0,
+      "crop": false,
+      "erase": true
+    },
+    "seed": 1337,
+    "classes": [
+      "daisy",
+      "dandelion",
+      "roses",
+      "sunflowers",
+      "tulips"
+    ],
+    "recipe": {
+      "train.py": "3fdb9257b326d58d150f5369a4f88d41a27b68d8f84e8fa4c2bc67aada9fa881",
+      "modelo.py": "f5c295a2701c9b88b970242c11fbe23c300384b5a85669806c08515698d41d80",
+      "transfer.py": "d03555451a978b72a3245a306a7fc2fc24d94450b3d53bc99eee4696a2fb5611"
+    },
+    "imagenet": false,
+    "layer4_lr": null,
+    "manifest": "fd2d0e74516bec8742f8409b7ff11117525e89267d83164ee7beffc2c70e10b4",
+    "smoke": false,
+    "monitor": "val_accuracy",
+    "patience": 10,
+    "limit": 100,
+    "batch_size": 32,
+    "workers": 2,
+    "python": "3.13.14",
+    "torch": "2.6.0+cu124",
+    "torchvision": "0.21.0+cu124",
+    "cuda": "12.4",
+    "device": "NVIDIA GeForce RTX 4070"
+  },
+  "phases": {
+    "cnn": {
+      "epoch": 51,
+      "loss": 0.34770823043148297,
+      "accuracy": 0.867214236824093,
+      "val_loss": 0.5071366778791767,
+      "val_accuracy": 0.8328767123287671,
+      "epochs": 61,
+      "seconds": 269.74,
+      "trainable": 962181
+    }
+  },
+  "best": {
+    "epoch": 51,
+    "loss": 0.34770823043148297,
+    "accuracy": 0.867214236824093,
+    "val_loss": 0.5071366778791767,
+    "val_accuracy": 0.8328767123287671,
+    "epochs": 61,
+    "seconds": 269.74,
+    "trainable": 962181
+  },
+  "sha256": "38340651c44af8e439722fa03f772008643541eeb541ed07aa67b4a8788bd760"
+}

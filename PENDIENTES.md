@@ -14,7 +14,7 @@ La guía vigente es [ROADMAP.md](ROADMAP.md). La memoria y las figuras de inform
 
 - [x] Elegir el reparto interno v2.
 - [x] Completar 27 entrenamientos y [analizar la validación](informe/v2/README.md).
-- [ ] Decidir en equipo si probar una tasa menor en layer4 antes de cerrar.
+- [x] Probar una tasa menor y las demás variantes de [la segunda ronda](informe/ronda2/README.md). T5 lidera la validación. La selección sigue abierta.
 - [ ] Cerrar la selección, evaluar una vez y documentar el alcance de las conclusiones.
 - [ ] Añadir resultados, figuras con créditos, errores y limitaciones a MEMORIA.md. Exportar el PDF de entrega.
 - [ ] Revisar con el compañero y decidir cómo integrar esta rama con el PR original.

@@ -111,6 +111,11 @@ class Config:
     lr: float = 0.001
     wd: float = 0.0
     bn: bool = False
+    layer4_lr: float = 1e-4
+    plateau: bool = False
+    smoothing: float = 0.0
+    crop: bool = False
+    erase: bool = False
 
 
 BASE = Config()
@@ -125,11 +130,18 @@ MODELS = {
     "wd4": replace(DEEP, wd=1e-4),
     "wd3": replace(DEEP, wd=1e-3),
     "e_aug": replace(DEEP, aug=True),
+    "e_aug_wd": replace(DEEP, aug=True, wd=1e-3),
+    "e_aug_bn": replace(DEEP, aug=True, bn=True),
+    "e_crop": replace(DEEP, aug=True, crop=True),
+    "e_erase": replace(DEEP, aug=True, erase=True),
     "e_bn": replace(DEEP, bn=True),
     "t1": Config("extractor", dropout=0),
     "t2": Config("partial", dropout=0),
     "t3": Config("extractor", dropout=0, aug=True),
     "t3b": Config("partial", dropout=0, aug=True),
+    "t4": Config("partial", dropout=0, aug=True, layer4_lr=3e-5),
+    "t5": Config("partial", dropout=0, aug=True, plateau=True),
+    "t_smooth": Config("partial", dropout=0, aug=True, smoothing=0.05),
     "hybrid": Config("hybrid", DEEP.filters, DEEP.dropout),
 }
 
@@ -162,6 +174,13 @@ class Hybrid(nn.Module):
 def transform(config, training=False):
     aug = config.aug and training
     if config.family == "cnn":
+        if aug and (config.crop or config.erase):
+            ops = list(train_transform.transforms)
+            if config.crop:
+                ops[0] = v2.RandomResizedCrop(IMAGE_SIZE, scale=(0.8, 1.0))
+            if config.erase:
+                ops.append(v2.RandomErasing(p=0.25, scale=(0.02, 0.12)))
+            return v2.Compose(ops)
         return train_transform if aug else validation_transform
     if config.family == "hybrid":
         return v2.Compose([v2.Resize(RESNET_SIZE), v2.ToImage(),
