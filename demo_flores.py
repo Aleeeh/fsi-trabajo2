@@ -47,7 +47,7 @@ def cargar():
 
 def clasificar(data, loaded, reservadas):
     if hashlib.sha256(data).hexdigest() in reservadas:
-        raise ValueError("Esta foto está reservada para la prueba final. Elige otra.")
+        raise ValueError("Esta foto pertenece a la prueba final ya realizada. Elige otra.")
     try:
         with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as im:
             if im.width * im.height > 32_000_000 or getattr(im, "is_animated", False):

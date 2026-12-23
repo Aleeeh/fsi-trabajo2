@@ -10,7 +10,7 @@ class DemoTests(unittest.TestCase):
     def test_reservada(self):
         foto = b"ejemplo reservado simulado"
         with patch("demo_flores.predict_image") as predict:
-            with self.assertRaisesRegex(ValueError, "reservada"):
+            with self.assertRaisesRegex(ValueError, "pertenece a la prueba final"):
                 clasificar(foto, None, {hashlib.sha256(foto).hexdigest()})
             predict.assert_not_called()
 
