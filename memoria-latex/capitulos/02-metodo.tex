@@ -51,10 +51,10 @@ En cada lote calculamos la pérdida, limpiamos los gradientes, aplicamos retropr
 \tema{Cómo comparamos las configuraciones}
 Ordenamos las configuraciones por la media de sus tres máximos de validación. En empate preferimos menor desviación muestral y después orden alfabético. La desviación refleja sensibilidad a la inicialización, con las mismas imágenes en las tres repeticiones.
 
-Para la futura prueba se prefijó la primera semilla, 1337. Así evitamos escoger retrospectivamente el archivo con más aciertos. La media de los tres ensayos sirve para comparar recetas, mientras que la prueba de un único modelo medirá ese archivo.
+Para la prueba final se prefijó la primera semilla, 1337. Así evitamos escoger retrospectivamente el archivo con más aciertos. La media de los tres ensayos sirve para comparar recetas, mientras que la prueba de un único modelo midió el rendimiento de ese archivo.
 
 \capitulo{Transferencia de aprendizaje}
-ResNet18 utiliza conexiones residuales [2]. Un bloque aprende una transformación que se suma a la señal de entrada, con una proyección cuando cambian las dimensiones. Partimos de pesos de ImageNet para aprovechar filtros aprendidos en una colección de imágenes más amplia.
+ResNet18 utiliza conexiones residuales [2, 4]. Un bloque aprende una transformación que se suma a la señal de entrada, con una proyección cuando cambian las dimensiones. Partimos de pesos de ImageNet para aprovechar filtros aprendidos en una colección de imágenes más amplia.
 
 \tema{Primera fase. Entrenar el clasificador}
 Sustituimos la capa de 1.000 salidas por una capa lineal de 512 entradas y cinco salidas. En T1 y T3 solo entrenamos los $512\times5+5=2.565$ parámetros nuevos. T1 utiliza el preprocesamiento determinista y T3 incorpora el aumento descrito en la figura 1.

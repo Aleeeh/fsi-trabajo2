@@ -18,6 +18,6 @@ La guía vigente es el [cierre global](informe/cierre/README.md). La memoria y l
 - [x] Cerrar la [selección de T5](informe/cierre/README.md), semilla 1337, época 15.
 - [x] Preparar la [memoria en LaTeX](memoria-latex/main.tex), el [PDF](memoria-latex/main.pdf) y el [cuaderno](Defensa.ipynb).
 - [x] Unificar la selección, ensayar en validación y documentar los intervalos, la inferencia CPU/GPU y el alcance histórico.
-- [ ] Confirmar el arranque en macOS, ensayar con fotos propias y acordar responsable y equipo entre ambos autores.
-- [ ] Cuando se autorice, evaluar solo T5 en un único equipo, revisar errores y completar el capítulo 15, el resumen y las conclusiones.
+- [x] Funcionamiento en Mac confirmado por el equipo.
+- [x] Prueba interna v2 completada. Revisados los 27 errores y actualizados el resumen, los capítulos 15–17 y las conclusiones.
 - [ ] Revisar con el compañero y decidir cómo integrar esta rama con el PR original.

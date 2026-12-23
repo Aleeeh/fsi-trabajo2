@@ -11,6 +11,6 @@ En Overleaf, crea un proyecto mediante «Subir proyecto», selecciona el ZIP y u
 - `creditos.tex` identifica las fotografías. Actualiza los créditos si cambias las imágenes.
 - `estilo.tex` define tipografía, colores, pies y geometría.
 
-## Antes de entregar
+## Versión final
 
-Revisad la autoría y las conclusiones. El documento se compila sin pesos, sin dataset y sin ejecutar Python. El capítulo 15 (archivo `capitulos/05-prueba.tex`) deja documentado el protocolo de prueba. Cuando se autorice y complete la evaluación, incorporad el resultado real del archivo elegido en ese capítulo, revisad el resumen y actualizad el estado en la portada. Las cifras actuales son de validación.
+Los capítulos 15–19 presentan la prueba interna, las confusiones y las conclusiones. Las tres fotos de la figura 6 se incluyen en figuras/ y se atribuyen en creditos.tex. El proyecto compila sin datos externos ni pesos.

@@ -1,6 +1,6 @@
 # Diario experimental · Clasificación de flores
 
-Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría](auditoria/dataset.json), el [protocolo](ROADMAP.md) y el [análisis de validación](informe/v2/README.md). Las entradas siguen el orden de las decisiones. La primera ronda corresponde al commit `e0cc301`. El apartado 12 registra el [cierre de T5](informe/cierre/README.md). El test sigue reservado.
+Reconstrucción a partir de la [memoria histórica](MEMORIA.md), la [auditoría](auditoria/dataset.json), el [protocolo](ROADMAP.md) y el [análisis de validación](informe/v2/README.md). Las entradas siguen el orden de las decisiones. La primera ronda corresponde al commit `e0cc301`. El apartado 12 registra el [cierre de T5](informe/cierre/README.md). Los apartados 17–19 documentan la prueba interna completada y su análisis.
 
 ## 1. Del primer prototipo a la CNN de cuatro bloques · 14–19 de diciembre de 2026
 
@@ -181,3 +181,57 @@ Contrastamos Base con la función crear_modelo del [cuaderno docente](https://gi
 Pasaron 12 pruebas automáticas, incluidas las de integridad del cierre. La prueba de integración usa datos sintéticos aislados. Ejecutamos las ocho celdas de código del cuaderno con IPython. El paquete Mac revisado se extrajo en una carpeta temporal de Windows. Comprobamos permisos registrados, finales de línea, tres pruebas de Flora y predicción por consola sin selección local.
 
 **Pendiente.** Confirmar el arranque en macOS, ensayar fotos externas propias y acordar responsable y equipo tras confirmar el historial de las demás copias. El marcador es local. La prueba definitiva sigue reservada.
+
+## 17. Apertura de la prueba interna v2 · 23 de diciembre de 2026
+
+Tras la confirmación de funcionamiento de Flora en Mac y la autorización del equipo en esta sesión, ejecutamos el protocolo en el PC Windows con RTX 4070. Referencia 030f8ad. Verificamos el manifiesto y la huella de T5, ronda 2, semilla 1337, época 15. No había marcador ni resultados previos en esta copia. El bloqueo es local. Fijamos como comparación los 351/365 de validación de ese mismo archivo. La orden de evaluación fue `python evaluate.py --final-test` en venv_gpu. Conservaremos el resultado sin reajustar el modelo.
+
+**Incidencia.** Al preparar esta anotación, el intérprete de comandos interpretó las comillas invertidas como una orden y lanzó Python del sistema. Se detuvo al importar torch, antes de acceder al reparto o crear el marcador. Solo el proceso del entorno GPU realizó la inferencia. Conservamos test_usado.json, cuya huella coincide con la del cierre y el informe. No se repitió la evaluación.
+
+## 18. Resultado definitivo y comparación
+
+| Métrica | Validación de T5 1337 | Prueba interna v2 | Cambio en puntos |
+|---|---:|---:|---:|
+| Aciertos | 351/365 | 338/365 | — |
+| Exactitud | 96,16 % | 92,60 % | −3,56 |
+| Precisión macro | 96,14 % | 92,90 % | −3,24 |
+| Sensibilidad macro | 96,06 % | 92,35 % | −3,70 |
+| F1 macro | 96,07 % | 92,50 % | −3,57 |
+
+El F1 ponderado fue 92,63 %. El intervalo orientativo de Wilson del 95 % para la exactitud es 89,45–94,87 % bajo independencia. La distancia con validación puede reflejar tanto la composición de las fotos como la selección repetida sobre validación. No identifica por sí sola la causa. Mantenemos la limitación histórica de la entrada 13. Ningún otro modelo se evaluó sobre esta partición.
+
+**Control.** Copiamos sin cambios las cuatro salidas originales a [informe/final](informe/final/README.md). Con [analisis_final.py](analisis_final.py) cotejamos rutas, etiquetas, semilla, huellas y métricas de los dos CSV sin volver a cargar el modelo. El detalle por clase, la matriz y la [lista ordenada de fallos](informe/final/errores.csv) quedan disponibles para la defensa.
+
+## 19. Interpretación y decisiones posteriores
+
+**Confusiones.** Revisamos visualmente los 27 errores. Las rosas pasan de cuatro a nueve fallos y los dientes de león de uno a cinco. Siete rosas se clasificaron como tulipanes y solo un tulipán como rosa. T5 acertó 55 de las 56 predicciones de rosa, pero recuperó solo 55 de las 64 rosas reales. La etiqueta de tulipán recibió 12 falsos positivos. En la primera revisión planteamos una duda sobre la etiqueta de la fotografía 14381787252. Retiramos esa hipótesis en la entrada 20. Conservamos la etiqueta original y la puntuación completa para evitar una corrección retrospectiva favorable.
+
+**Confianza.** La puntuación máxima media fue 97,99 %. Por debajo del 90 % encontramos 13 errores y 10 aciertos. De los otros 342 casos, 14 fueron errores, seis con al menos un 99 % de confianza. Mantuvimos el funcionamiento de Flora sin ajustar umbrales sobre la prueba.
+
+**Cierre.** Actualizamos portada, resumen, capítulos 15–17, créditos, cuaderno y guía de defensa. La memoria incorpora la comparación de los mismos pesos, la matriz y tres casos de alta confianza. Se cierra la evaluación interna con 338 aciertos. Cualquier ajuste posterior requerirá otra evaluación independiente.
+
+## 20. Revisión de la interpretación y de la memoria
+
+**Caso 14381787252.** El equipo reconoce la flor como rosa, de acuerdo con su etiqueta. La clasificamos como error rosa → tulipán. La puntuación del 100 % ilustra exceso de confianza. La forma de los pétalos es una hipótesis visual, insuficiente para cuestionar la etiqueta. Revisamos la figura 6 y el informe sin cambiar etiquetas, pesos, predicciones ni recuentos.
+
+**Diferencia entre particiones.** A las frecuencias de clase de prueba aplicamos las sensibilidades de validación. Obtuvimos 351,02 aciertos esperados (96,17 %). Cambiar las proporciones de clase apenas modifica la expectativa original de 351/365. La época elegida registró 99,97 % durante el entrenamiento con aumento y 96,16 % en validación. En la época 25 eran 100 % y 95,62 %. No cabe atribuir toda la diferencia a una causa única.
+
+**Incertidumbre.** Añadimos a analisis_final.py un bootstrap independiente de los aciertos binarios de prueba y validación. NumPy, semilla 1337, 100.000 réplicas con 365 observaciones por partición. Los percentiles 2,5 y 97,5 de prueba menos validación son −6,85 y −0,27 puntos. El intervalo mantiene fijo el modelo y omite la selección sobre validación. El intervalo de Wilson ya incluido responde a otra pregunta, la incertidumbre de la exactitud en prueba.
+
+**Trabajo futuro.** Priorizamos escenas externas independientes, comparación por grupos entre T5 y un conjunto de tres redes y calibración con datos de desarrollo. Son propuestas. Se mantiene la única evaluación de prueba y se trabaja exclusivamente con sus registros.
+
+## 21. Auditoría docente de la versión final
+
+**Objetivo.** Revisamos la [memoria](memoria-latex/main.pdf) frente a la captura del profesor y la práctica de instrumentos. La [auditoría final](AUDITORIA_FINAL.md) distingue los requisitos de las mejoras opcionales. Se ajustaron índice, resumen y referencias. El ZIP de 23 archivos se recompiló desde una carpeta limpia y reprodujo el texto de las 23 páginas.
+
+**Verificación.** Las 21 filas del anexo coinciden con los resultados de 63 ejecuciones y 87 fases. Contrastamos 22.995 predicciones de validación y las 365 predicciones finales almacenadas. En una carpeta sin fotos ni pesos se reprodujeron los intervalos y la lista de 27 errores. Pasaron 12 pruebas automáticas y las ocho celdas del cuaderno. La integración usa datos sintéticos. No se repitió la prueba de flores.
+
+**Correcciones y decisión.** La demo local y las guías de Windows y Mac aún describían la prueba como pendiente. Actualizamos su estado y dirigimos al análisis de los CSV. Se mantienen los resultados y el modelo T5. La publicación del paquete revisado, la comprobación de accesos del destinatario y el ensayo oral quedan para la entrega. El paquete Mac publicado anteriormente conserva el texto previo a la prueba.
+
+## 22. Preparación de la entrega
+
+El enunciado pide código anotado y memoria PDF. Reunimos ambos en un archivo con dos carpetas hermanas. FSI-Proyecto incluye el clasificador anotado, la memoria, el cuaderno, los pesos T5, los registros de las tres rondas y los resultados de prueba. FSI-Dataset conserva 2.922 imágenes de entrenamiento, 365 de validación y 365 de prueba, junto con 16 duplicados y dos conflictos en directorios separados. El marcador de la copia entregada usa una ruta relativa. El original permanece intacto.
+
+La entrega se prepara para su distribución por enlace y puede revisarse sin acceso al repositorio. El script clasificador.py admite una foto propia o la verificación de integridad del dataset. La comprobación de archivos no repite la evaluación. Mantenemos las licencias y las atribuciones originales.
+
+**Verificación de entrega.** Desde una extracción temporal en Windows comprobamos el manifiesto, las 3.670 imágenes, la carga de T5 y el ejemplo de margarita. Se ejecutaron las ocho celdas del cuaderno, las siete pruebas de cierre, demo y selección y los dos análisis desde CSV. Se reprodujo el listado de 27 errores sin nueva inferencia sobre prueba. El código se comparte en GitHub y el ZIP completo se reserva para distribución por OneDrive. La API de GitHub confirmó visibilidad pública en el momento de la revisión.

@@ -1,0 +1,75 @@
+FUNDAMENTOS DE LOS SISTEMAS INTELIGENTES  |  PRÁCTICA 2
+Clasificación de flores con redes convolucionales en PyTorch
+Carlos Ortiz Viera y Alejandro Bolaños Briganty  ·  ULPGC  ·  2026–2027
+
+1. REVISIÓN SIN INSTALAR NADA
+
+Descomprimir el archivo completo. En FSI-Proyecto se encuentran los entregables.
+
+  Memoria-FSI.pdf          Memoria de 23 páginas, con resultados y conclusiones.
+  clasificador.py          Código anotado de inferencia y verificación de datos.
+  Defensa.ipynb            Cuaderno comentado con gráficos y salidas guardadas.
+  DIARIO_EXPERIMENTAL.md   Hipótesis, decisiones y resultados de cada ronda.
+  informe/final/           Matriz, ejemplos, métricas y 365 predicciones finales.
+
+El modelo T5 de la semilla 1337 acertó 338 de 365 fotos en la prueba interna
+(92,60 % de exactitud y 92,50 % de F1 macro). La comparación de configuraciones
+se realizó en validación. Véanse las páginas 9–16 y el anexo de la página 22.
+
+2. EJECUCIÓN
+
+Abrir la terminal en FSI-Proyecto. Para la demo en Mac también se puede abrir
+«Abrir Flora.command». Usa Python 3.13 en Apple Silicon o 3.11 en Mac Intel.
+En Windows o Linux se recomienda Python 3.13. La instalación inicial de las
+dependencias necesita acceso a PyPI. Los pesos ya están en el proyecto.
+
+Windows (PowerShell)
+  py -3.13 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+  .\.venv\Scripts\python.exe clasificador.py
+  .\.venv\Scripts\python.exe demo_flores.py --abrir --puerto 0
+
+macOS o Linux
+  python3 -m venv .venv
+  source .venv/bin/activate
+  python -m pip install -r requirements.txt
+  python clasificador.py
+  python demo_flores.py --abrir --puerto 0
+
+En Mac Intel sustituir requirements.txt por requirements-demo-intel.txt.
+Para finalizar la demo pulsar Ctrl+C. Los cinco ejemplos son de entrenamiento.
+La aplicación siempre reparte la confianza entre cinco clases.
+
+3. COMPROBACIONES OPCIONALES
+
+Con el entorno activo, o usando su ejecutable de Python como arriba, ejecutar
+desde FSI-Proyecto cualquiera de las siguientes órdenes.
+
+  python clasificador.py "ruta/a/una_foto.jpg"
+  python clasificador.py --verificar-datos
+  python analisis_final.py
+  python intervalos_validacion.py
+
+La segunda orden busca FSI-Dataset al lado de FSI-Proyecto. Admite también
+una ruta explícita después de --verificar-datos. Comprueba los archivos sin
+hacer inferencia. Las dos últimas órdenes usan los CSV incluidos. No requieren
+el dataset. El cuaderno se puede abrir con Jupyter y un kernel con IPython.
+
+4. RECORRIDO DEL CÓDIGO
+
+  prepare_data.py     Limpieza, agrupación visual y reparto de imágenes.
+  modelo.py           CNN propia, ResNet18, variantes y transformaciones.
+  train.py            Entrenamiento, validación, parada y guardado de pesos.
+  comparar_rondas.py  Comparación de las 19 configuraciones.
+  evaluate.py         Evaluación y generación de informes.
+  demo_flores.py      Interfaz local para cargar fotografías.
+
+El modelo entrenado está en outputs/ronda2/t5_s1337/model.pth. Los demás
+ensayos se documentan mediante sus historiales, curvas y predicciones.
+La prueba definitiva ya se realizó. Se conserva el bloqueo de la partición
+y el archivo de resultados. No es necesario entrenar ni repetir la prueba.
+
+FSI-Dataset incluye train, val, test, las 18 imágenes excluidas por separado,
+el manifiesto y el registro de licencias de TF Flowers. Consultar LEEME.txt
+en esa carpeta. Las referencias externas de la memoria son bibliográficas.
+Los datos, el código, el informe y el modelo se entregan localmente.

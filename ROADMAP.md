@@ -1,6 +1,6 @@
 # Roadmap de entrenamiento local · FSI
 
-> **Guía histórica.** El bloque 6 compara solo la primera ronda. No uséis su ganador para el test. La [selección global](informe/cierre/README.md) corresponde a T5 de la segunda ronda. El equipo mantiene reservada la prueba.
+> **Guía histórica.** El bloque 6 compara solo la primera ronda. No uséis su ganador para el test. La [selección global](informe/cierre/README.md) corresponde a T5 de la segunda ronda. La [prueba interna](informe/final/README.md) ya se completó.
 
 Esta guía utiliza PowerShell en Windows. Para Apple Silicon, sigue la **[guía de Mac con chip M](ROADMAP_MAC.md)**. Acordad qué equipo hará la única evaluación final antes de entrenar.
 
@@ -144,7 +144,7 @@ La serie anterior configura una réplica histórica. Usad el [cierre global](inf
 python predict.py foto_propia.jpg
 ```
 
-Solo en la copia del equipo con los datos v2, `python ensayo_validacion.py` reproduce la validación en una carpeta separada. No se debe evaluar la reserva desde una réplica.
+El ensayo previo se cerró al realizar la prueba. Para revisar los resultados en cualquier copia, ejecutad `python analisis_final.py` desde la raíz con los informes guardados. No repitáis la prueba.
 
 ## 8. Preparar la entrega
 

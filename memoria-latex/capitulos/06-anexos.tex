@@ -18,20 +18,20 @@ El manifiesto de referencia es \texttt{auditoria/manifest.csv}. Los comandos y l
 
 \capitulo{Fuentes y créditos}
 \tema{Datos y fundamentos}
-[1] TensorFlow. \href{https://www.tensorflow.org/datasets/catalog/tf_flowers}{\textit{TF Flowers}}. Colección de fotografías en cinco categorías. Usamos el \href{https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz}{archivo original de imágenes} y el registro de autores incluido con la descarga.
+\noindent[1] TensorFlow. \href{https://www.tensorflow.org/datasets/catalog/tf_flowers}{\textit{TF Flowers}}. Colección de fotografías en cinco categorías. Usamos el \href{https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz}{archivo original de imágenes} y el registro de autores incluido con la descarga.
 
 [2] He, K., Zhang, X., Ren, S. y Sun, J. (2016). \href{https://openaccess.thecvf.com/content_cvpr_2016/html/He_Deep_Residual_Learning_CVPR_2016_paper.html}{\textit{Deep Residual Learning for Image Recognition}}. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, pp. 770--778.
 
 [3] Material docente de Fundamentos de los Sistemas Inteligentes. \href{https://github.com/cayetanoguerra/cayetanoguerra.github.io/blob/master/ia/nbpy/redneuronal7.ipynb}{Cuaderno de redes neuronales y enunciado de la práctica}. Universidad de Las Palmas de Gran Canaria.
 
 \tema{Implementación y registro experimental}
-[4] PyTorch y torchvision. Componentes utilizados en el proyecto: \href{https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html}{ResNet18}, \href{https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html}{CrossEntropyLoss} y \href{https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html}{ReduceLROnPlateau}.
+\noindent[4] PyTorch y torchvision. Documentación de \href{https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html}{ResNet18}, \href{https://docs.pytorch.org/docs/stable/generated/torch.nn.CrossEntropyLoss.html}{CrossEntropyLoss} y \href{https://docs.pytorch.org/docs/stable/generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html}{ReduceLROnPlateau}.
 
-[5] Registro experimental propio. \href{https://github.com/Aleeeh/fsi-trabajo2/tree/mejora/cnn-reproducible/informe/v2}{Primera ronda} y \href{https://github.com/Aleeeh/fsi-trabajo2/tree/mejora/cnn-reproducible/informe/ronda2}{segunda ronda} en el repositorio del equipo, de acceso restringido. La tercera figura en \texttt{informe/ronda3/metricas.csv}. Las curvas se reconstruyeron desde los historiales y las matrices a partir de las predicciones individuales.
+[5] Registro experimental propio. En la carpeta \texttt{informe} de la entrega se incluyen las rondas \texttt{v2}, \texttt{ronda2} y \texttt{ronda3}, la selección en \texttt{cierre} y la prueba en \texttt{final}. Reconstruimos las curvas desde los historiales y las matrices desde las predicciones. El archivo \texttt{analisis\_final.py} reproduce las métricas y los intervalos de prueba sin cargar la red.
 
 \tema{Fotografías reproducidas}
-Licencia \href{https://creativecommons.org/licenses/by/2.0/}{Creative Commons Atribución 2.0}. Cada autor enlaza con la fotografía original. Las cinco primeras imágenes aparecen en la portada, en orden de izquierda a derecha. La figura 1 transforma la primera y la cuarta. Las tres últimas corresponden a la figura 5. Se redimensionaron las vistas para su composición.
+Licencia \href{https://creativecommons.org/licenses/by/2.0/}{Creative Commons Atribución 2.0}. Cada autor enlaza con la fotografía original. Las cinco primeras imágenes aparecen en la portada, en orden de izquierda a derecha. La figura 1 transforma la primera y la cuarta. Las tres siguientes corresponden a la figura 5 y las tres últimas a la figura 6. Se redimensionaron las vistas para su composición.
 
-\begingroup\small
+\begingroup\small\linespread{1}\selectfont
 \input{creditos}
 \endgroup

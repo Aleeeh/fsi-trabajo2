@@ -1,19 +1,134 @@
-% Completar los resultados solo tras el cierre de la selección y la evaluación autorizada.
-\capitulo{Protocolo de prueba y conclusiones}
-\tema{Qué queda por medir}
-Tras verificar las 63 ejecuciones y comparar las 19 configuraciones, cerramos la selección. Registramos el modelo, la semilla y la huella SHA-256 de los pesos en \texttt{informe/cierre/seleccion\_global.json}. La prueba se realizará una sola vez en un equipo acordado, ya que el bloqueo es local a cada copia del reparto.
+\capitulo{Resultado de la prueba interna}
+\nota{T5 acertó 338 de 365 fotografías (92,60\pct). El F1 macro fue del 92,50\pct. El mismo archivo había acertado 351 de 365 en validación.}
 
-Usaremos T5 con la semilla prefijada 1337, cuyo mejor ajuste se guardó en la época 15. Las imágenes se redimensionarán a $224\times224$ y se normalizarán igual que en validación. La red estará en modo evaluación, sin transformaciones aleatorias ni actualizaciones de pesos.
+\tema{Una evaluación con los pesos ya elegidos}
+El 23 de diciembre de 2026 evaluamos una sola vez la ResNet18 T5 de la segunda ronda, semilla 1337 y época de ajuste 15. Verificamos las huellas SHA-256 del reparto y de los pesos contra el cierre global. Aplicamos el preprocesamiento de validación a $224\times224$, con la red en modo evaluación, sin aumento ni actualización de pesos.
 
-El informe de prueba recogerá el número de aciertos sobre 365, la exactitud, la precisión, la sensibilidad y el F1 por clase, el F1 macro, la matriz de confusión y ejemplos de errores. Compararemos el resultado con el 96,16\pct{} de validación de ese mismo archivo, además de contextualizarlo con la media y la dispersión de la configuración.
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Métrica} & \textbf{Validación} & \textbf{Prueba} & \textbf{Cambio (pp)}\\\midrule
+Exactitud & 96,16\pct & 92,60\pct & $-3{,}56$\\
+Precisión macro & 96,14\pct & 92,90\pct & $-3{,}24$\\
+Sensibilidad macro & 96,06\pct & 92,35\pct & $-3{,}70$\\
+F1 macro & 96,07\pct & 92,50\pct & $-3{,}57$\\
+\bottomrule
+\end{tabular*}
 
-\nota{Prueba interna v2 pendiente. No se ha ejecutado la evaluación ni se han utilizado sus imágenes para producir las figuras de esta memoria.}
+{\small\color{gris}Diferencias en puntos porcentuales calculadas antes de redondear. La media del 96,26\pct{} de las tres semillas sirvió para elegir la configuración. Aquí comparamos un único archivo sobre dos conjuntos distintos.}
 
-\tema{Conclusiones de la fase experimental}
-La CNN propia mejoró 7,49 puntos desde la base hasta E\_aug. La ampliación de la red elevó la capacidad y también el riesgo de sobreajuste. El aumento permitió conservar buena parte de esa capacidad y reducir la distancia observada entre entrenamiento y validación.
+\tema{¿Dónde aparecen los 13 fallos adicionales?}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+\textbf{Clase real} & \textbf{Aciertos} & \textbf{Precisión} & \textbf{Sensib.} & \textbf{F1} & \textbf{Fallos V / P}\\\midrule
+Margarita & 58/63 & 90,63\pct & 92,06\pct & 91,34\pct & 3 / 5\\
+Diente de león & 84/89 & 96,55\pct & 94,38\pct & 95,45\pct & 1 / 5\\
+Rosa & 55/64 & 98,21\pct & 85,94\pct & 91,67\pct & 4 / 9\\
+Girasol & 67/70 & 93,06\pct & 95,71\pct & 94,37\pct & 0 / 3\\
+Tulipán & 74/79 & 86,05\pct & 93,67\pct & 89,70\pct & 6 / 5\\
+\bottomrule
+\end{tabular*}
 
-El mayor cambio llegó al reutilizar características aprendidas en ImageNet. El ajuste parcial aportó una mejora adicional y reducir la tasa cuando la pérdida se estancó dio el mejor resultado en nuestra comparación. El control T6 confirmó que, incluso con ese planificador, retirar el aumento reducía los aciertos en las tres semillas.
+{\small\color{gris}Las cuatro columnas centrales corresponden a prueba. La última compara fallos de validación (V) y prueba (P) por clase real. Los tamaños de clase pueden diferir en una foto.}
 
-Encontramos 355 coincidencias de ruta (97,26\pct) al cruzar el manifiesto con los nombres de archivos de dos proyectos anteriores. La coincidencia no demuestra identidad de bytes ni uso efectivo. No detectamos cruces de grupos o huellas entre las particiones v2. La reserva se mantuvo al margen del ajuste y la selección de esta versión. Medir la generalización a otras procedencias requeriría nuevas escenas con etiquetas revisadas.
+Las rosas aportan cinco fallos adicionales y los dientes de león cuatro. Juntas explican nueve de los trece fallos netos adicionales. Los tulipanes son la única clase con menos fallos. El F1 ponderado del 92,63\pct{} queda cerca del F1 macro, aunque las clases difieren en el tipo de error.
 
-% Tras la prueba, añadir los resultados observados y revisar las conclusiones y el resumen.
+\capitulo{Qué confunde la red}
+\tema{Matriz de confusión de prueba}
+Cada fila recoge la etiqueta del conjunto y cada columna la predicción. Los 338 aciertos están en la diagonal. La última fila permite comprobar cuántas veces eligió la red cada etiqueta.
+
+\newcommand{\acierto}[1]{\textcolor{verde}{\textbf{#1}}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{Real / predicha} & \textbf{Marg.} & \textbf{Diente} & \textbf{Rosa} & \textbf{Girasol} & \textbf{Tulipán} & \textbf{Total}\\\midrule
+Margarita & \acierto{58} & 1 & 0 & 0 & 4 & 63\\
+Diente de león & 3 & \acierto{84} & 0 & 2 & 0 & 89\\
+Rosa & 1 & 1 & \acierto{55} & 0 & \textbf{7} & 64\\
+Girasol & 1 & 1 & 0 & \acierto{67} & 1 & 70\\
+Tulipán & 1 & 0 & 1 & 3 & \acierto{74} & 79\\\midrule
+Total & 64 & 87 & 56 & 72 & 86 & 365\\
+\bottomrule
+\end{tabular*}
+
+\tema{Rosas y tulipanes, una confusión asimétrica}
+En validación hubo dos errores en cada sentido. En prueba, siete rosas se clasificaron como tulipanes y solo un tulipán como rosa. De las 56 predicciones de rosa, 55 fueron correctas. Esa precisión alta convive con nueve rosas perdidas. Por el contrario, T5 recuperó 74 de 79 tulipanes, pero recibió 12 falsos positivos en esa clase.
+
+\tema{Tres errores de alta confianza}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccc@{}}
+\includegraphics[height=30mm]{figuras/caso1.jpg}&
+\includegraphics[height=30mm]{figuras/caso2.jpg}&
+\includegraphics[height=30mm]{figuras/caso3.jpg}\\
+\small Rosa $\to$ tulipán & \small Margarita $\to$ tulipán & \small Rosa $\to$ tulipán\\
+\small 100,00\pct & \small 99,90\pct & \small 99,37\pct\\
+\end{tabular*}
+
+{\small\color{gris}Figura 6. Etiqueta original, predicción y puntuación softmax. Seleccionamos tres de los seis fallos con confianza de al menos el 99\pct.}
+
+En la primera foto, T5 clasificó una rosa como tulipán con una puntuación del 100,00\pct. La forma de copa y la disposición de los pétalos podrían contribuir a la confusión. En la segunda, las margaritas ocupan una parte de la escena junto a un edificio. En la tercera, las rosas se distribuyen a lo largo de una cerca. Son tres errores con la misma predicción en encuadres muy distintos. Las fotos por sí solas no permiten identificar qué rasgo determinó cada respuesta.
+
+\capitulo{Por qué cambia la exactitud en prueba}
+¿Por qué perdió T5 3,56 puntos al pasar de validación a prueba? El cambio equivale a 13 aciertos menos en conjuntos de igual tamaño. Cada foto representa 0,274 puntos. Como las imágenes son distintas, podemos localizar la diferencia por clase, pero no identificar trece fotos concretas que la red antes acertaba.
+
+\tema{¿Cambió la proporción de las cinco flores?}
+Para aislar el efecto del reparto mantuvimos la sensibilidad de validación de cada clase y la multiplicamos por su número de fotos de prueba. Por ejemplo, la red acertó 59 de 63 rosas en validación. A esa tasa, entre las 64 rosas de prueba esperaríamos $64\times59/63=59{,}94$ aciertos. Observamos 55.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Clase} & \textbf{Esperados} & \textbf{Observados} & \textbf{Diferencia}\\\midrule
+Margarita & 60,00 & 58 & $-2{,}00$\\
+Diente de león & 88,01 & 84 & $-4{,}01$\\
+Rosa & 59,94 & 55 & $-4{,}94$\\
+Girasol & 70,00 & 67 & $-3{,}00$\\
+Tulipán & 73,08 & 74 & $+0{,}93$\\\midrule
+\textbf{Total} & \textbf{351,02} & \textbf{338} & $-13{,}02$\\
+\bottomrule
+\end{tabular*}
+
+{\small\color{gris}Aciertos esperados si solo cambiase el número de fotos de cada clase. Los totales y las diferencias se calculan antes del redondeo.}
+
+Con la composición de prueba obtendríamos un 96,17\pct, prácticamente el 96,16\pct{} original. Por tanto, el peso relativo de las clases apenas explica la caída. La mayor diferencia aparece al clasificar otras fotos de rosas y dientes de león.
+
+\tema{Qué indican las curvas}
+En la época 15, T5 registró un 99,97\pct{} durante el entrenamiento con aumento y un 96,16\pct{} en validación. En la época 25 alcanzó el 100\pct{} en entrenamiento, mientras la validación bajó al 95,62\pct. Se conservaron los pesos de la época 15. La red siguió ajustándose al entrenamiento sin mejorar su mejor resultado de validación.
+
+\nota{La selección entre 19 configuraciones favorece a las que funcionan bien en estas 365 fotos de validación. Esa selección y la dificultad de las nuevas escenas son explicaciones plausibles. Una sola partición de prueba no permite separar sus efectos.}
+
+\capitulo{Confianza y alcance del resultado}
+\tema{¿Cuánto podemos fiarnos de los porcentajes de Flora?}
+La puntuación máxima media fue del 97,99\pct{} frente a un 92,60\pct{} de aciertos. Esta diferencia de 5,39 puntos indica exceso de confianza en promedio en la muestra. Para interpretarla examinamos el umbral del 90\pct{} que ya usamos en validación.
+
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Grupo de prueba} & \textbf{Fotos} & \textbf{Aciertos} & \textbf{Fallos} & \textbf{Exactitud}\\\midrule
+Confianza $\geq 90$\pct & 342 & 328 & 14 & 95,91\pct\\
+Confianza $< 90$\pct & 23 & 10 & 13 & 43,48\pct\\
+\bottomrule
+\end{tabular*}
+
+Revisar las 23 fotos de menor confianza habría permitido inspeccionar 13 de los 27 errores. Otros 14 habrían pasado el filtro, seis de ellos con una confianza de al menos el 99\pct. La aplicación distribuye la puntuación entre cinco etiquetas incluso si la imagen no contiene una flor de esas clases.
+
+\tema{Hasta dónde llega el resultado}
+Con 338 aciertos sobre 365, el intervalo de Wilson del 95\pct{} para la proporción de aciertos va del 89,45\pct{} al 94,87\pct{}, bajo el supuesto de observaciones independientes de una misma población. Este cálculo describe la incertidumbre de muestreo. No cubre cambios de procedencia, posibles errores de etiqueta ni dependencias entre escenas.
+
+Para la diferencia entre prueba y validación remuestreamos por separado los aciertos y errores de cada conjunto, con reemplazo. En 100.000 réplicas de 365 fotos por conjunto, los percentiles 2,5 y 97,5 de la diferencia fueron $-6{,}85$ y $-0{,}27$ puntos. El intervalo es descriptivo. Mantiene fijo el modelo elegido y omite la búsqueda previa sobre validación.
+
+\tema{Qué significa que la prueba sea interna}
+En v2 no detectamos grupos o huellas compartidos entre particiones. De las 365 rutas de prueba, 355 coinciden por clase y nombre con carpetas históricas. Esa coincidencia no demuestra uso efectivo, pero limita la independencia que podemos afirmar sobre todo el proyecto.
+
+\nota{El resultado describe el rendimiento de T5 en el reparto interno de TF Flowers. Para estimar cómo funcionaría Flora con fotos de otros móviles, entornos y usuarios necesitamos una muestra de esa procedencia.}
+
+\capitulo{Conclusiones y trabajo futuro}
+
+\tema{Respuesta a la pregunta inicial}
+La CNN propia pasó del 76,16\pct{} al 83,65\pct{} en validación. El aumento aportó 3,38 puntos en esa arquitectura y 1,37 en T5. Con transferencia alcanzamos el 96,26\pct{} medio en validación. Solo T5 se evaluó en prueba, por lo que las comparaciones entre modelos se limitan a validación.
+
+\tema{Qué mantendríamos}
+Conservaríamos la comparación con y sin aumento sobre las mismas fotos y semillas. Al retirar el aumento de T5 perdimos 6, 3 y 6 aciertos. Esa regularidad ofrece un argumento más sólido que la pequeña ventaja frente a T4 y T7. Para una aplicación interactiva también mostraríamos las cinco puntuaciones, ya que el ejemplo de la rosa ilustra el riesgo de interpretar la primera como una certeza.
+
+\tema{Cómo comprobaríamos una mejora}
+\textbf{1. Evaluación externa.} Reuniríamos fotografías propias de las cinco clases con distintos dispositivos, distancias y condiciones de luz. Dos personas revisarían las etiquetas antes de obtener predicciones. Agruparíamos las fotos de la misma planta o sesión para evitar que una ráfaga aparezca en desarrollo y evaluación.
+
+\textbf{2. Variación entre particiones.} En los datos de desarrollo compararíamos T5 con una combinación de sus tres semillas mediante validación cruzada estratificada por grupos. Entrenaríamos desde el inicio de cada receta en cada partición. Mediríamos el F1 macro y la sensibilidad por clase junto con la latencia. Así sabríamos si promediar probabilidades compensa el coste de ejecutar tres redes.
+
+\textbf{3. Confianza de Flora.} Compararíamos la frecuencia real de aciertos con las puntuaciones por intervalos. Reservaríamos datos de desarrollo para ajustar la calibración y decidir cuándo sugerir revisión humana. Mediríamos tanto los errores que se escapan como el porcentaje de fotos que requieren revisión.
+
+\nota{Cerramos esta práctica con 338 aciertos de 365 (92,60\pct). Las propuestas quedan para un estudio posterior. Fijaríamos su protocolo antes de abrir la nueva muestra externa y conservaríamos este resultado como referencia histórica.}

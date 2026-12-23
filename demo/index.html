@@ -45,7 +45,7 @@
 <dialog id="modal"><form method="dialog"><button aria-label="Cerrar"><svg class="icon"><use href="#close"/></svg></button></form>
 <div class="label">FSI · Práctica 2</div><h2>Sobre el modelo</h2>
 <p>Flora utiliza ResNet18 con ajuste parcial, aumento de datos y reducción adaptativa de la tasa de aprendizaje. La foto se orienta, se convierte a RGB y se redimensiona a 224 × 224 píxeles antes de normalizarla.</p>
-<p>La configuración T5 obtuvo un <strong>96,26 % de exactitud media en validación</strong>. El modelo de esta demo (semilla 1337, época 15) acertó 351 de 365 fotos de validación. La prueba final sigue reservada.</p>
+<p>La configuración T5 obtuvo un <strong>96,26 % de exactitud media en validación</strong>. El modelo de esta demo (semilla 1337, época 15) acertó 351 de 365 fotos de validación. En la prueba interna acertó 338 de 365 fotos (92,60 %) y obtuvo un F1 macro del 92,50 %.</p>
 <p>Los porcentajes se calculan con softmax. Expresan la preferencia del modelo entre las cinco clases. Una cifra alta no garantiza que la identificación sea correcta.</p>
 <h3>Cómo probarlo</h3><p>Usa una foto externa en JPG, PNG o WebP, de hasta 15 MB y 32 megapíxeles. Puedes pegarla con Ctrl+V o ⌘+V. Los ejemplos proceden del entrenamiento y solo ilustran el funcionamiento.</p>
 <h3>Créditos</h3>

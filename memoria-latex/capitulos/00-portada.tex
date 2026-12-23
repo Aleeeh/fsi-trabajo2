@@ -19,12 +19,10 @@
 \vspace{6mm}
 {\color{gris}\estado\par}
 \clearpage
-\begingroup\small\setlength{\parskip}{1pt}
+\begingroup\linespread{0.95}\small\setlength{\parskip}{0pt}
 \tableofcontents
 \endgroup
 \tema{Resumen}
-Entrenamos una CNN para distinguir cinco clases de flores y comparamos sus predicciones con las de ResNet18. Partimos de una exactitud de validación del 76,16\pct. Tras ampliar la CNN y aumentar las imágenes de entrenamiento, alcanzamos el 83,65\pct. El mejor resultado medio correspondió a T5, una ResNet18 con ajuste parcial y reducción adaptativa de la tasa de aprendizaje (96,26\pct).
+Comparamos 19 configuraciones con tres semillas para distinguir cinco clases de flores. En validación, la CNN propia pasó del 76,16\pct{} al 83,65\pct{} y ResNet18 con ajuste parcial y tasa adaptativa (T5) alcanzó el 96,26\pct{} de media. Al retirar el aumento de datos de T5 perdimos 6, 3 y 6 aciertos en las tres semillas.
 
-Repetimos cada configuración con tres semillas. Al retirar el aumento de T5 perdimos 6, 3 y 6 aciertos, respectivamente, sobre las mismas 365 fotografías de validación. Esta comparación nos llevó a mantenerlo en la propuesta final.
-
-\nota{Todas las cifras de rendimiento de esta versión proceden de validación. Las 365 fotos reservadas para la prueba interna v2 siguen sin evaluarse.}
+\nota{En la prueba interna, T5 acertó 338 de 365 fotos (92,60\pct) y obtuvo un F1 macro del 92,50\pct. La confusión más frecuente fue clasificar rosas como tulipanes.}

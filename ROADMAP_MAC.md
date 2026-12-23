@@ -1,6 +1,6 @@
 # Entrenar en Mac con chip M · FSI
 
-> **Guía histórica.** La [selección global](informe/cierre/README.md) ya está cerrada con T5 de la segunda ronda. Dejad el test reservado. La demo solo necesita el paquete de Flora.
+> **Guía histórica.** La [selección global](informe/cierre/README.md) ya está cerrada con T5 de la segunda ronda. La [prueba interna](informe/final/README.md) ya se completó. La demo solo necesita el paquete de Flora.
 
 Guía para los dos portátiles Apple Silicon. Ejecutad los bloques en **Terminal (zsh)** desde la raíz del repositorio. Cada Mac tendrá su propio entorno, fotos y pesos. Para empezar, seguid los pasos 1–5. El paso 8 corresponde a una sola persona.
 
@@ -17,7 +17,7 @@ No mezclar pesos ni carpetas de ejecuciones entre máquinas. El código identifi
 
 ## 2. Obtener el proyecto e instalar Python una vez por Mac
 
-El repositorio es privado. Cada persona necesita acceso con su cuenta de GitHub. Si falta Git, ejecutad `xcode-select --install` y terminad la instalación antes de continuar. Usad Python 3.13 estándar para ARM64, disponible en [Python para macOS](https://www.python.org/downloads/macos/).
+Si falta Git, ejecutad `xcode-select --install` y terminad la instalación antes de continuar. Usad Python 3.13 estándar para ARM64, disponible en [Python para macOS](https://www.python.org/downloads/macos/).
 
 ```zsh
 uname -m
@@ -177,7 +177,7 @@ La serie anterior configura una réplica histórica. Usad el [cierre global](inf
 python predict.py foto_propia.jpg
 ```
 
-Solo en la copia del equipo con los datos v2, `python ensayo_validacion.py` reproduce la validación en una carpeta separada. No se debe evaluar la reserva desde una réplica.
+El ensayo previo se cerró al realizar la prueba. Para revisar los resultados en cualquier copia, ejecutad `python analisis_final.py` desde la raíz con los informes guardados. No repitáis la prueba.
 
 ## Incidencias habituales
 
